@@ -1,0 +1,43 @@
+{
+  "verifier_version": "2",
+  "paper_dir": "/home/antigravity/appleweiping/ComputerUseAgent/papers/neurips2027",
+  "assurance": "submission",
+  "generated_at": "2026-12-06T20:29:31Z",
+  "any_problem": false,
+  "submission_blocking": false,
+  "overall_assurance": "accepted",
+  "audits": [
+    {
+      "audit": "proof-checker",
+      "status": "OK",
+      "verdict": "WARN",
+      "stale": false,
+      "review_independence": "cross-family",
+      "issues": []
+    },
+    {
+      "audit": "paper-claim-audit",
+      "status": "OK",
+      "verdict": "WARN",
+      "stale": false,
+      "review_independence": "cross-family",
+      "issues": []
+    },
+    {
+      "audit": "citation-audit",
+      "status": "OK",
+      "verdict": "PASS",
+      "stale": false,
+      "review_independence": "cross-family",
+      "issues": []
+    },
+    {
+      "audit": "kill-argument",
+      "status": "OK",
+      "verdict": "WARN",
+      "stale": false,
+      "review_independence": "cross-family",
+      "issues": []
+    }
+  ]
+}

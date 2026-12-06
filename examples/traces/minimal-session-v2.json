@@ -10,7 +10,7 @@
     "protocol_version": "matched-task-v1",
     "executor": "browser-use",
     "executor_version": "0.11.5",
-    "recorder_version": "0.5.0",
+    "recorder_version": "1.0.0",
     "environment": "Chromium",
     "capture_adapter": "browser_mv3",
     "environment_scope": "active_origin",
@@ -40,7 +40,9 @@
     "event_count": 1,
     "duration_ms": 0,
     "pointer_distance_px": 0,
-    "by_type": { "navigation": 1 }
+    "by_type": {
+      "navigation": 1
+    }
   },
   "events": [
     {
@@ -55,14 +57,23 @@
       "t_document_ms": 10,
       "step_id": null,
       "url": "https://example.test/task",
-      "viewport": { "width": 1280, "height": 900, "device_pixel_ratio": 1 },
+      "viewport": {
+        "width": 1280,
+        "height": 900,
+        "device_pixel_ratio": 1
+      },
       "pointer": null,
       "wheel": null,
       "scroll": null,
       "key": null,
       "key_class": null,
       "keyboard": null,
-      "modifiers": { "alt": false, "ctrl": false, "meta": false, "shift": false },
+      "modifiers": {
+        "alt": false,
+        "ctrl": false,
+        "meta": false,
+        "shift": false
+      },
       "input": null,
       "clipboard": null,
       "transfer": null,

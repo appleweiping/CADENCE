@@ -60,7 +60,7 @@ an individual is officially representing the community in public spaces.
 
 Report abusive, harassing or otherwise unacceptable behavior privately to the
 project maintainer through GitHub's private reporting channel:
-<https://github.com/appleweiping/ComputerUseAgent/security/advisories/new>
+<https://github.com/appleweiping/CADENCE/security/advisories/new>
 (state in the title that it is a Code of Conduct report). If that form is
 unavailable, open a public issue that says only that you need a private
 contact, with no details of the incident. All complaints will be reviewed and investigated promptly and fairly, and the

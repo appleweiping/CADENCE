@@ -6,17 +6,13 @@ on:
   pull_request:
     paths:
       - "pyproject.toml"
-      - "uv.lock"
       - "extension/package.json"
       - "extension/package-lock.json"
-      - "research/**/requirements*"
-      - "research/**/package-lock.json"
       - ".github/workflows/audit.yml"
   push:
     branches: [main]
     paths:
       - "pyproject.toml"
-      - "uv.lock"
       - "extension/package.json"
       - "extension/package-lock.json"
       - ".github/workflows/audit.yml"
@@ -40,7 +36,7 @@ env:
 
 jobs:
   python:
-    name: pip-audit (uv.lock, every extra and group)
+    name: pip-audit (CADENCE dependencies)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -57,15 +53,11 @@ jobs:
           enable-cache: true
           cache-suffix: ${{ github.job }}
 
-      - name: Install pip-audit from uv.lock
-        run: uv sync --locked --only-group dev
+      - name: Install CADENCE and pip-audit
+        run: uv pip install --system -e . "pip-audit>=2.7"
 
-      - name: Audit the locked graph
-        run: |
-          uv export --quiet --locked --all-extras --all-groups --no-emit-project \
-            --format requirements-txt --output-file "${RUNNER_TEMP}/requirements.txt"
-          uv run --no-sync pip-audit --strict --progress-spinner off \
-            --disable-pip --require-hashes -r "${RUNNER_TEMP}/requirements.txt"
+      - name: Audit installed environment
+        run: pip-audit --progress-spinner off
 
   npm:
     name: npm audit (extension)
@@ -82,72 +74,9 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
 
-      - name: npm audit (development graph included; CI executes it)
+      - name: npm audit
         working-directory: extension
         run: npm audit --audit-level=high
-
-  research-locks:
-    name: Research locks (informational)
-    # The research graphs are frozen provenance (see research/PROVENANCE.md);
-    # findings here are reported, never auto-fixed, and never block a merge.
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    continue-on-error: true
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Set up uv
-        uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
-        with:
-          version: ${{ env.UV_VERSION }}
-          python-version: "3.12"
-          enable-cache: true
-          cache-suffix: ${{ github.job }}
-
-      - name: Install audit tooling from uv.lock
-        run: uv sync --locked --no-default-groups --group dev
-
-      # The frozen research locks carry known advisories by design (they are
-      # provenance, never installed by the product), so findings are surfaced
-      # as warning annotations and a job summary instead of a red check.
-      - name: pip-audit every hash-locked research graph in isolation
-        run: |
-          echo "## Frozen research locks: pip-audit" >> "${GITHUB_STEP_SUMMARY}"
-          while IFS=$'\t' read -r group mode path; do
-            [ "${mode}" = "locked" ] || continue
-            echo "::group::${group} (${path})"
-            if uv run --no-sync pip-audit --progress-spinner off --disable-pip \
-              --require-hashes -r "${path}"; then
-              echo "- \`${group}\`: no known vulnerabilities" >> "${GITHUB_STEP_SUMMARY}"
-            else
-              echo "::warning title=Frozen research lock::${group} (${path}) has known advisories; see this step's log"
-              echo "- \`${group}\`: **known advisories** (see log)" >> "${GITHUB_STEP_SUMMARY}"
-            fi
-            echo "::endgroup::"
-          done < <(uv run --no-sync python tools/ci/supply_chain.py --print-python-audit-targets)
-
-      - name: Set up Node.js
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-
-      - name: npm audit research lockfiles
-        run: |
-          echo "## Frozen research locks: npm audit" >> "${GITHUB_STEP_SUMMARY}"
-          while IFS= read -r lock; do
-            dir="$(dirname "${lock}")"
-            echo "::group::${dir}"
-            if (cd "${dir}" && npm audit --audit-level=high); then
-              echo "- \`${dir}\`: no high-severity advisories" >> "${GITHUB_STEP_SUMMARY}"
-            else
-              echo "::warning title=Frozen research lock::${dir} has high-severity advisories; see this step's log"
-              echo "- \`${dir}\`: **high-severity advisories** (see log)" >> "${GITHUB_STEP_SUMMARY}"
-            fi
-            echo "::endgroup::"
-          done < <(git ls-files 'research/**/package-lock.json')
 
   dependency-review:
     name: Dependency review

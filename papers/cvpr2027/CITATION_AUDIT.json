@@ -1,0 +1,20 @@
+{
+  "audit_skill": "citation-audit",
+  "verdict": "PASS",
+  "reason_code": "ALL_CITATIONS_VERIFIED",
+  "summary": "The 49 citation key occurrences in `main.tex` resolve to 28 distinct BibTeX entries, each supported by a verified digest record with matching author, year, and title metadata at the level of detail supplied. The offline audit found zero missing keys, uncited bibliography entries, or references unsupported by the digest. Both supplied source files contain zero URLs.",
+  "audited_input_hashes": {
+    "main.tex": "sha256:5ba667de1a96709dc8bc824494a5c76f8706ffdfa155226d59b2e446ed2a1510",
+    "references.bib": "sha256:6a33e2f127993d8f9be7aff9ce21c13851ddfbfd2af1427e0b2df54e0fe628de"
+  },
+  "trace_path": ".aris/traces/citation-audit.jsonl",
+  "thread_id": "cvpr2027-citation-audit-resp_0cddc4686c4ed322016b15b2e3d52887d29d47b1d9682e079b",
+  "executor_model": "gemini-3.1-pro",
+  "executor_family": "google",
+  "reviewer_model": "gpt-6.2-astra",
+  "reviewer_family": "openai",
+  "review_independence": "cross-family",
+  "acceptance_status": "accepted",
+  "reviewer_reasoning": "high",
+  "generated_at": "2026-12-06T19:09:44Z"
+}

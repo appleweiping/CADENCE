@@ -1,6 +1,6 @@
-"""Build the ComputerUseAgent Trace Recorder ZIP from the extension runtime files.
+"""Build the CADENCE Trace Recorder ZIP from the extension runtime files.
 
-Output: ``dist/computer-use-agent-recorder-<version>.zip`` where ``<version>`` is
+Output: ``dist/cadence-trace-recorder-<version>.zip`` where ``<version>`` is
 read from ``extension/app/manifest.json`` (the single version source).
 
 Only runtime files and the legal notices are packaged, with ``manifest.json`` at
@@ -43,7 +43,7 @@ from pathlib import Path, PurePosixPath
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 SOURCE_DIRECTORY = REPOSITORY_ROOT / "extension" / "app"
 DEFAULT_OUTPUT_DIRECTORY = REPOSITORY_ROOT / "dist"
-PACKAGE_STEM = "computer-use-agent-recorder"
+PACKAGE_STEM = "cadence-trace-recorder"
 
 # Top-level entry -> allowed file suffixes ("" marks a single file entry).
 RUNTIME_ALLOWLIST: dict[str, frozenset[str]] = {
@@ -126,17 +126,13 @@ def runtime_files(source: Path = SOURCE_DIRECTORY) -> list[tuple[str, Path]]:
         try:
             path.resolve(strict=True).relative_to(root)
         except ValueError as error:
-            raise PackagingError(
-                f"extension source entry escapes the source root: {relative}"
-            ) from error
+            raise PackagingError(f"extension source entry escapes the source root: {relative}") from error
         if _is_allowed(relative):
             selected.append((relative.as_posix(), path))
         else:
             unexpected.append(relative.as_posix())
     if unexpected:
-        raise PackagingError(
-            "extension/app contains files outside the runtime allowlist: " + ", ".join(unexpected)
-        )
+        raise PackagingError("extension/app contains files outside the runtime allowlist: " + ", ".join(unexpected))
     names = {name for name, _path in selected}
     if "manifest.json" not in names:
         raise PackagingError("extension/app/manifest.json is missing")
@@ -201,9 +197,7 @@ def verify_archive(path: Path, expected_names: Sequence[str]) -> None:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(
-        description="Build the ComputerUseAgent Trace Recorder ZIP from extension/app."
-    )
+    parser = argparse.ArgumentParser(description="Build the ComputerUseAgent Trace Recorder ZIP from extension/app.")
     parser.add_argument(
         "--output-dir",
         type=Path,

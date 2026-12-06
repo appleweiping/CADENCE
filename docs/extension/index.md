@@ -1,6 +1,6 @@
-# ComputerUseAgent Trace Recorder (browser extension)
+# CADENCE Trace Recorder (browser extension)
 
-The ComputerUseAgent Trace Recorder is a Chrome Manifest V3 extension that,
+The CADENCE Trace Recorder is a Chrome Manifest V3 extension that,
 after explicit consent, records privacy-reduced interaction traces from one
 browser tab so that human and computer-use-agent runs of the same task can be
 compared. Traces stay in the browser's local extension storage until the user
@@ -102,15 +102,15 @@ raise the floor.
 ## Install (unpacked)
 
 ```bash
-git clone https://github.com/appleweiping/ComputerUseAgent.git
-cd ComputerUseAgent
+git clone https://github.com/appleweiping/CADENCE.git
+cd CADENCE
 ```
 
 1. Open `chrome://extensions` and turn on **Developer mode**.
 2. Choose **Load unpacked** and select `extension/app`.
-3. Pin **ComputerUseAgent Trace Recorder** to the toolbar.
+3. Pin **CADENCE Trace Recorder** to the toolbar.
 
-A release ZIP (`computer-use-agent-recorder-<version>.zip`, built by
+A release ZIP (`cadence-trace-recorder-<version>.zip`, built by
 `npm --prefix extension run package`) has `manifest.json` at its root, next to
 the repository's `LICENSE` and `NOTICE`; extract it to a folder and load that
 folder the same way.
@@ -165,7 +165,7 @@ npm run lint            # ESLint flat config (eslint.config.js)
 npm test                # unit tests, launch-policy tests, version-check tests
 npm run test:coverage   # unit tests with the coverage gate on app/**
 npm run version:check   # manifest == package.json == pyproject == CITATION
-npm run package         # dist/computer-use-agent-recorder-<version>.zip
+npm run package         # dist/cadence-trace-recorder-<version>.zip
 npm run e2e             # real-browser E2E, see e2e.md
 ```
 

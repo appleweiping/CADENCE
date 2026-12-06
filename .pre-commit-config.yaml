@@ -1,19 +1,10 @@
-# pre-commit hooks: `uv run pre-commit install`, then `uv run pre-commit run --all-files`.
-# Revisions are frozen to commit SHAs (tags are mutable); the comment names the tag.
-# Keep ruff-pre-commit in step with the ruff pin in pyproject.toml [dependency-groups].lint;
-# Dependabot bumps neither, so both move together by hand (see the comment there).
+# pre-commit hooks: `pre-commit install`, then `pre-commit run --all-files`.
 minimum_pre_commit_version: "3.2.0"
 default_install_hook_types: [pre-commit]
-# Archived, hash-bound bytes are never touched by any hook: research evidence,
-# the literature inputs and generated artifacts (the byte-identical rebuild
-# binds them), the notebook hash-binding manifests, and the adapted upstream
-# runtime_compat sources pinned by RUNTIME_COMPAT_HASHES.
 exclude: |
   (?x)^(
-    research/evidence/.*|
-    research/literature/(generated|sources|snapshots|archive)/.*|
-    research/(fp_agent|auxiliary_data)/notebooks/.*\.execution\.json|
-    research/scienceboard/runtime_compat/.*
+    papers/.*|
+    benchmarks/results/.*\.json
   )$
 
 repos:

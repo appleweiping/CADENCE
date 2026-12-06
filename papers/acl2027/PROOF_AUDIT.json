@@ -1,0 +1,20 @@
+{
+  "audit_skill": "proof-checker",
+  "verdict": "WARN",
+  "reason_code": "VALID_WITH_SETUP_CLARIFICATIONS",
+  "summary": "The bridge precision, determinant, pinned density, MLE, and shrinkage follow from the unit-Jacobian increment transformation and the positive-definite likelihood calculation. The OCTD directional identity and Gödel gate bounds hold under their stated spectral and exchangeability assumptions, including tied scores and the infinite-quantile case. The main clarification is to state that the bridge setup caches the channel log-determinant alongside the inverse, and to specify preprocessing conventions for degenerate scales and short windows.",
+  "audited_input_hashes": {
+    "main.tex": "sha256:b35ca32d2f2293c1e68361dea1a2ce1e49acceb95cbdae2e6e5a2419be9010db",
+    "references.bib": "sha256:75201d809971c1854474e283a897fdbd22c3cdeea1ed7f969d0035b5e6e504ce"
+  },
+  "trace_path": ".aris/traces/proof-checker.jsonl",
+  "thread_id": "acl2027-proof-checker-resp_0ba690511e17dc8f016b15b3f0112087d09260ead3a48d705a",
+  "executor_model": "gemini-3.1-pro",
+  "executor_family": "google",
+  "reviewer_model": "gpt-6.2-astra",
+  "reviewer_family": "openai",
+  "review_independence": "cross-family",
+  "acceptance_status": "accepted",
+  "reviewer_reasoning": "high",
+  "generated_at": "2026-12-06T19:14:48Z"
+}

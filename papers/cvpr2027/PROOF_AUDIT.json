@@ -1,0 +1,20 @@
+{
+  "audit_skill": "proof-checker",
+  "verdict": "WARN",
+  "reason_code": "VALID_PROOFS_WITH_SCOPE_AND_DOMAIN_WARNINGS",
+  "summary": "The Brownian-bridge precision, determinant, log-density, conditional MLE, and shrinkage proof are correct, including the unit Jacobian of the full increment transform and the use of both pinned boundary intervals. The contrast theorem proves directional scatter attenuation and pointwise fixation of the stated complement, while the Gödel gate gives finite-sample marginal human coverage under conditional exchangeability and the stated union-bound correction. The warnings concern estimator definitions, numerical edge cases, and empirical or causal interpretations that are not established by the formal results.",
+  "audited_input_hashes": {
+    "main.tex": "sha256:5ba667de1a96709dc8bc824494a5c76f8706ffdfa155226d59b2e446ed2a1510",
+    "references.bib": "sha256:6a33e2f127993d8f9be7aff9ce21c13851ddfbfd2af1427e0b2df54e0fe628de"
+  },
+  "trace_path": ".aris/traces/proof-checker.jsonl",
+  "thread_id": "cvpr2027-proof-checker-resp_01fb0a4c5a71b7d0016b15b29b419887d2913668cfd5ca80b3",
+  "executor_model": "gemini-3.1-pro",
+  "executor_family": "google",
+  "reviewer_model": "gpt-6.2-astra",
+  "reviewer_family": "openai",
+  "review_independence": "cross-family",
+  "acceptance_status": "accepted",
+  "reviewer_reasoning": "high",
+  "generated_at": "2026-12-06T19:09:18Z"
+}

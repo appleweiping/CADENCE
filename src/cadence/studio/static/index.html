@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CADENCE Studio — Calibrated Behavioral Evaluation of Computer-Use Agents</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="studio-shell">
+    <header class="studio-header">
+      <div>
+        <div class="brand-title">
+          <span class="brand-badge">CADENCE v1.0</span>
+          <h1>Cognitive-Action Deconfounded Evolution Network</h1>
+        </div>
+        <p class="brand-subtitle">
+          Interactive Behavioral Auditing, Phase-Coupled Multi-Scale Brownian Bridges (PC-MBB), Recursive Motif Hypergraphs (RC-IMH), &amp; Co-Execution Takeover Localization
+        </p>
+      </div>
+      <div class="header-pills">
+        <span class="pill">O(Td) Exact Wiener Bridge</span>
+        <span class="pill">18-Motif Hypergraph</span>
+        <span class="pill">OCTD Task-Orthogonal</span>
+        <span class="pill">Zero-PII Sub-ms Telemetry</span>
+      </div>
+    </header>
+
+    <nav class="tab-bar" role="tablist">
+      <button class="tab-btn active" data-tab="live">1. Live Behavioral Sandbox</button>
+      <button class="tab-btn" data-tab="replay">2. Human vs. CUA vs. DarkAgent Bridge Replay</button>
+      <button class="tab-btn" data-tab="hypergraph">3. Recursive Motif Hypergraph (RC-IMH)</button>
+      <button class="tab-btn" data-tab="takeover">4. Co-Execution Takeover Timeline (STTC-CPA)</button>
+    </nav>
+
+    <!-- PANEL 1: LIVE SANDBOX -->
+    <section id="panel-live" class="tab-panel">
+      <div class="dashed-frame">
+        <div class="frame-title">
+          <span>Interactive Browser Checkout Sandbox — Move Cursor, Hover &amp; Type Naturally or Trigger Synthetic Agents</span>
+          <span id="live-event-counter">0 events captured</span>
+        </div>
+        <div class="grid-two">
+          <div class="sandbox-stage" id="sandbox-area">
+            <div class="form-row">
+              <div>
+                <label class="field-label" for="sb-route">Flight / Resource Route</label>
+                <select id="sb-route" class="clean-select">
+                  <option value="SFO-NRT">SL-309 San Francisco → Tokyo (NRT)</option>
+                  <option value="JFK-LHR">SL-108 New York → London (LHR)</option>
+                  <option value="MSP-SEA">SL-412 Minneapolis → Seattle (SEA)</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="sb-cabin">Verification Tier</label>
+                <select id="sb-cabin" class="clean-select">
+                  <option value="standard">Standard Audited Session</option>
+                  <option value="priority">High-Assurance Financial Gate</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div>
+                <label class="field-label" for="sb-name">Traveler / Operator Handle (Type to test rollover)</label>
+                <input id="sb-name" class="clean-input" type="text" placeholder="e.g. Alex Rivera" autocomplete="off" />
+              </div>
+              <div>
+                <label class="field-label" for="sb-note">Audit Justification Note</label>
+                <input id="sb-note" class="clean-input" type="text" placeholder="Type naturally with rhythm..." autocomplete="off" />
+              </div>
+            </div>
+            <div class="btn-group">
+              <button class="btn btn-teal" id="btn-confirm-human">Confirm Reservation Action</button>
+              <button class="btn btn-amber" id="btn-sim-vanilla">Simulate Vanilla CUA Agent</button>
+              <button class="btn btn-rose" id="btn-sim-darkagent">Simulate DarkAgent B-Spline Mimic</button>
+              <button class="btn" id="btn-reset-live">Reset Trace</button>
+            </div>
+            <div style="margin-top: 14px;">
+              <canvas id="live-canvas" width="600" height="210"></canvas>
+              <div class="legend-bar">
+                <span><i class="dot" style="background:#0f766e"></i>Pointer Stroke</span>
+                <span><i class="dot" style="background:#1d4ed8"></i>Dwell Commit</span>
+                <span><i class="dot" style="background:#be123c"></i>Teleport / Boundary Phase Jump</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="sub-card">
+            <h3>Real-Time CADENCE Deconfounded Posterior &amp; Kinematics</h3>
+            <div class="metric-row">
+              <div class="metric-box">
+                <div class="metric-label">P(Agent)</div>
+                <div class="metric-val" id="m-p-agent" style="color:#1d4ed8">0.120</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">Fitts R²</div>
+                <div class="metric-val" id="m-fitts" style="color:#0f766e">0.84</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">Key Rollover</div>
+                <div class="metric-val" id="m-rollover" style="color:#6d28d9">24.0%</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">Bridge Gap Δ</div>
+                <div class="metric-val" id="m-bridge-gap" style="color:#b45309">0.19</div>
+              </div>
+            </div>
+            <h3 style="margin-top:8px;">Pinned Wiener Bridge Residual ||z(u)|| (O(Td) Tridiagonal)</h3>
+            <canvas id="live-bridge-canvas" width="520" height="155"></canvas>
+            <h3 style="margin-top:12px;">Detected Elementary Interaction Units &amp; Triad Motifs</h3>
+            <div class="motif-chip-list" id="live-motif-chips"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 2: COMPARATIVE REPLAY -->
+    <section id="panel-replay" class="tab-panel hidden">
+      <div class="dashed-frame">
+        <div class="frame-title">
+          <span>Diagnosed Vulnerability vs. Proposed PC-MBB Multi-Scale Bridge Detection (Proposition 2)</span>
+          <button class="btn btn-primary" id="btn-play-comparison">Replay Side-by-Side Trajectories</button>
+        </div>
+        <div class="grid-three">
+          <div class="sub-card">
+            <h3>1. Real Human Session (Consented)</h3>
+            <p style="font-size:12.5px;color:#475569;margin-bottom:8px;">Fitts ballistic seek + micro-hover verification + 23% keystroke rollover; continuous cross-action bridge phase.</p>
+            <canvas id="rep-human" width="380" height="220"></canvas>
+            <div class="motif-chip-list">
+              <span class="motif-chip">FP-Agent: Human (0.04)</span>
+              <span class="motif-chip" style="border-color:#0f766e;color:#0f766e">CADENCE: Human (0.03)</span>
+            </div>
+          </div>
+          <div class="sub-card">
+            <h3>2. Vanilla Frontier CUA (claude-opus-5-5)</h3>
+            <p style="font-size:12.5px;color:#475569;margin-bottom:8px;">Planner stall → zero-hover center-box click teleport → programmatic DOM fill; monoculture P-C-P triads.</p>
+            <canvas id="rep-vanilla" width="380" height="220"></canvas>
+            <div class="motif-chip-list">
+              <span class="motif-chip">FP-Agent: Agent (0.98)</span>
+              <span class="motif-chip" style="border-color:#be123c;color:#be123c">CADENCE: Agent (0.99)</span>
+            </div>
+          </div>
+          <div class="sub-card">
+            <h3>3. DarkAgent / Behavium B-Spline Mimic</h3>
+            <p style="font-size:12.5px;color:#475569;margin-bottom:8px;">Smooth per-action minimum-jerk B-spline fools static features, but resets bridge phase at action boundaries!</p>
+            <canvas id="rep-dark" width="380" height="220"></canvas>
+            <div class="motif-chip-list">
+              <span class="motif-chip" style="border-color:#b45309;color:#b45309">FP-Agent: Fooled! (0.19)</span>
+              <span class="motif-chip" style="border-color:#be123c;color:#be123c">CADENCE: Caught! (0.96)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 3: HYPERGRAPH -->
+    <section id="panel-hypergraph" class="tab-panel hidden">
+      <div class="dashed-frame">
+        <div class="frame-title">
+          <span>Recursive Cognitive-Interaction Motif Hypergraph (RC-IMH) &amp; 14-LLM Homogenization Spectrum</span>
+          <div class="btn-group" style="margin-top:0">
+            <button class="btn btn-teal" id="hg-mode-human">Human Bounded-Rationality Tree</button>
+            <button class="btn btn-rose" id="hg-mode-agent">Frontier LLM Monoculture Loop</button>
+          </div>
+        </div>
+        <svg id="hg-svg" class="viz-svg" viewBox="0 0 1120 340"></svg>
+      </div>
+    </section>
+
+    <!-- PANEL 4: TAKEOVER -->
+    <section id="panel-takeover" class="tab-panel hidden">
+      <div class="dashed-frame">
+        <div class="frame-title">
+          <span>Collaborative Human ↔ Agent Co-Execution Takeover Localization (Dual-Bridge LLR + Penalized Viterbi)</span>
+          <button class="btn btn-primary" id="btn-cycle-coexec">Cycle Co-Execution Scenario</button>
+        </div>
+        <div class="sub-card">
+          <h3 id="coexec-title">Scenario A: Human Authentication → CUA Autonomous Execution → Human Exception Recovery</h3>
+          <canvas id="takeover-canvas" width="1220" height="270"></canvas>
+          <div class="legend-bar">
+            <span><i class="dot" style="background:#0f766e"></i>Ground-Truth Human Segment</span>
+            <span><i class="dot" style="background:#be123c"></i>Ground-Truth Agent Segment</span>
+            <span><i class="dot" style="background:#1d4ed8"></i>CADENCE Dual-Bridge Posterior P(s_t = Agent)</span>
+            <span><i class="dot" style="background:#b45309"></i>Detected Viterbi Change-Point</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

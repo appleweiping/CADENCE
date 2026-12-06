@@ -1,0 +1,20 @@
+{
+  "audit_skill": "paper-claim-audit",
+  "verdict": "WARN",
+  "reason_code": "CLAIMS_MATCH_WITH_SCOPE_AND_EVIDENCE_GAPS",
+  "summary": "The manuscript's numeric result tables and headline margins agree with the benchmark digest, including the 32,655-entry total, 99.03% balanced accuracy on the strict 21-cell grid, and 323.99× per-trajectory timing ratio. The full-corpus wording needs to account for the explicitly sampled analyses, and performance leads should retain their metric, comparator, and split boundaries. The digest does not substantiate several auxiliary claims, including the qualitative handoff trace, exact bootstrap configuration, and end-to-end runtime and memory figures.",
+  "audited_input_hashes": {
+    "main.tex": "sha256:ba25c351e3a4900a6a4734c385e7fdedec0545f18b9f244fc5c7ab72308c69e9",
+    "references.bib": "sha256:5cb212739ca7cebc6cad23eeb5171bdf8e2c47fd23de2fa56a6dc86689da6555"
+  },
+  "trace_path": ".aris/traces/paper-claim-audit.jsonl",
+  "thread_id": "neurips2027-paper-claim-audit-resp_0cdcbc6a405ca9c1016b15c501e75887d085eec35648782934",
+  "executor_model": "gemini-3.1-pro",
+  "executor_family": "google",
+  "reviewer_model": "gpt-6.2-astra",
+  "reviewer_family": "openai",
+  "review_independence": "cross-family",
+  "acceptance_status": "accepted",
+  "reviewer_reasoning": "high",
+  "generated_at": "2026-12-06T20:27:50Z"
+}

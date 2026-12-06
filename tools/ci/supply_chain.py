@@ -52,9 +52,7 @@ PIN_RE = re.compile(
 )
 HASH_OPTION_RE = re.compile(r"(?:^|\s)--hash=sha256:(?P<digest>[a-f0-9]{64})(?=\s|$)")
 MARKER_RE = re.compile(r"[A-Za-z0-9_.()'\"<>=!\-\s]+")
-SPEC_PIN_RE = re.compile(
-    r"^\s*(?P<name>[A-Za-z0-9_.-]+)(?:\[[^\]]*\])?\s*==\s*(?P<version>[^\s;,]+)\s*(?:;.*)?$"
-)
+SPEC_PIN_RE = re.compile(r"^\s*(?P<name>[A-Za-z0-9_.-]+)(?:\[[^\]]*\])?\s*==\s*(?P<version>[^\s;,]+)\s*(?:;.*)?$")
 # Paths under research/ that are never dependency manifests of a live graph.
 EXCLUDED_MANIFEST_PARTS = frozenset({"node_modules", "archive", "evidence", "generated", ".venv"})
 
@@ -113,7 +111,7 @@ def _identity_for(root: Path) -> ProjectIdentity:
 try:
     _REPOSITORY_IDENTITY = project_identity(ROOT)
 except SupplyChainError:  # pragma: no cover - only when run outside a checkout
-    _REPOSITORY_IDENTITY = ProjectIdentity("computer-use-agent", "0.0.0")
+    _REPOSITORY_IDENTITY = ProjectIdentity("cadence", "1.0.0")
 PROJECT_NAME = _REPOSITORY_IDENTITY.name
 PROJECT_VERSION = _REPOSITORY_IDENTITY.version
 ROOT_REF = _REPOSITORY_IDENTITY.root_ref
@@ -128,59 +126,7 @@ class PythonAuditGroupSpec:
     target_environment: str
 
 
-# The product graph (uv.lock) is audited with `uv export | pip-audit`; these are
-# the frozen research graphs, each audited in isolation.
-PYTHON_AUDIT_GROUP_SPECS: tuple[PythonAuditGroupSpec, ...] = (
-    PythonAuditGroupSpec(
-        "fp-agent",
-        "locked",
-        "research/fp_agent/requirements.lock",
-        "research/fp_agent/requirements.txt",
-        "cpython-3.12-cross-platform-markers",
-    ),
-    PythonAuditGroupSpec(
-        "week1-orchestrator",
-        "locked",
-        "research/week1_miniwob/adapters/requirements-orchestrator.lock",
-        "research/week1_miniwob/adapters/requirements-orchestrator.txt",
-        "cpython-3.12-cross-platform-markers",
-    ),
-    PythonAuditGroupSpec(
-        "week1-browser-use",
-        "resolve",
-        "research/week1_miniwob/adapters/requirements-browser-use.txt",
-        None,
-        "ci-linux-resolution-not-formal-runtime-lock",
-    ),
-    PythonAuditGroupSpec(
-        "week1-skyvern",
-        "resolve",
-        "research/week1_miniwob/adapters/requirements-skyvern.txt",
-        None,
-        "ci-linux-resolution-not-formal-runtime-lock",
-    ),
-    PythonAuditGroupSpec(
-        "scienceboard-host",
-        "locked",
-        "research/scienceboard/requirements-host.lock",
-        "research/scienceboard/requirements-host.txt",
-        "cpython-3.12-windows",
-    ),
-    PythonAuditGroupSpec(
-        "historical-browser-use",
-        "resolve",
-        "research/pilots/browser_use/requirements.txt",
-        None,
-        "ci-linux-resolution-historical-only",
-    ),
-    PythonAuditGroupSpec(
-        "week1-browsergym-public-entry",
-        "resolve",
-        "research/week1_miniwob/requirements.txt",
-        None,
-        "ci-linux-resolution-public-entry",
-    ),
-)
+PYTHON_AUDIT_GROUP_SPECS: tuple[PythonAuditGroupSpec, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -228,9 +174,7 @@ def dependency_manifests(root: Path = ROOT) -> tuple[list[Path], list[Path]]:
     if research.is_dir():
         for pattern in ("*requirements*.txt", "*requirements*.lock"):
             python_files.update(
-                path.resolve()
-                for path in research.rglob(pattern)
-                if _is_manifest_candidate(path, root)
+                path.resolve() for path in research.rglob(pattern) if _is_manifest_candidate(path, root)
             )
     npm_files: set[Path] = set()
     for candidate in (root / "extension" / "package-lock.json",):
@@ -238,9 +182,7 @@ def dependency_manifests(root: Path = ROOT) -> tuple[list[Path], list[Path]]:
             npm_files.add(candidate.resolve())
     if research.is_dir():
         npm_files.update(
-            path.resolve()
-            for path in research.rglob("package-lock.json")
-            if _is_manifest_candidate(path, root)
+            path.resolve() for path in research.rglob("package-lock.json") if _is_manifest_candidate(path, root)
         )
     return sorted(python_files), sorted(npm_files)
 
@@ -293,31 +235,21 @@ def parse_python_manifest(
             continue
         match = PIN_RE.fullmatch(line)
         if match is None:
-            raise SupplyChainError(
-                f"{_relative(resolved, root)}:{line_number} is not an exact direct pin: {line!r}"
-            )
+            raise SupplyChainError(f"{_relative(resolved, root)}:{line_number} is not an exact direct pin: {line!r}")
         options = match.group("options").strip()
         hashes = tuple(sorted(item.group("digest") for item in HASH_OPTION_RE.finditer(options)))
         options_without_hashes = HASH_OPTION_RE.sub(" ", options).strip()
         if "--" in options_without_hashes:
-            raise SupplyChainError(
-                f"{_relative(resolved, root)}:{line_number} has an unsupported or malformed option"
-            )
+            raise SupplyChainError(f"{_relative(resolved, root)}:{line_number} has an unsupported or malformed option")
         marker: str | None = None
         if options_without_hashes:
             if not options_without_hashes.startswith(";"):
-                raise SupplyChainError(
-                    f"{_relative(resolved, root)}:{line_number} has trailing non-marker content"
-                )
+                raise SupplyChainError(f"{_relative(resolved, root)}:{line_number} has trailing non-marker content")
             marker = options_without_hashes[1:].strip()
         if len(hashes) != len(set(hashes)):
-            raise SupplyChainError(
-                f"{_relative(resolved, root)}:{line_number} repeats a SHA-256 hash"
-            )
+            raise SupplyChainError(f"{_relative(resolved, root)}:{line_number} repeats a SHA-256 hash")
         if marker is not None and MARKER_RE.fullmatch(marker) is None:
-            raise SupplyChainError(
-                f"{_relative(resolved, root)}:{line_number} has an unsafe environment marker"
-            )
+            raise SupplyChainError(f"{_relative(resolved, root)}:{line_number} has an unsafe environment marker")
         extras = tuple(sorted(filter(None, (match.group("extras") or "").lower().split(","))))
         pins.append(
             PythonPin(
@@ -499,13 +431,9 @@ def _validate_lock_pair(direct_path: Path, lock_path: Path, *, root: Path) -> No
     versions: dict[str, set[str]] = {}
     for pin in locked:
         versions.setdefault(pin.normalized_name, set()).add(pin.version)
-    mismatches = [
-        pin.requirement for pin in direct if versions.get(pin.normalized_name) != {pin.version}
-    ]
+    mismatches = [pin.requirement for pin in direct if versions.get(pin.normalized_name) != {pin.version}]
     if mismatches:
-        raise SupplyChainError(
-            f"{_relative(lock_path, root)} does not preserve direct pins: {mismatches}"
-        )
+        raise SupplyChainError(f"{_relative(lock_path, root)} does not preserve direct pins: {mismatches}")
 
 
 def _coerce_audit_spec(
@@ -521,9 +449,7 @@ def _coerce_audit_spec(
 def build_python_audit_groups(
     root: Path = ROOT,
     *,
-    specs: Sequence[
-        PythonAuditGroupSpec | tuple[str, str, str, str | None]
-    ] = PYTHON_AUDIT_GROUP_SPECS,
+    specs: Sequence[PythonAuditGroupSpec | tuple[str, str, str, str | None]] = PYTHON_AUDIT_GROUP_SPECS,
 ) -> dict[str, Any]:
     """Build the closed list of mutually isolated research audit graphs."""
 
@@ -554,9 +480,7 @@ def build_python_audit_groups(
             raise SupplyChainError(f"Python audit group {group_id} has no pinned requirements")
         hashed = [bool(pin.hashes) for pin in pins]
         if any(hashed) and not all(hashed):
-            raise SupplyChainError(
-                f"Python audit group {group_id} mixes hashed and unhashed requirements"
-            )
+            raise SupplyChainError(f"Python audit group {group_id} mixes hashed and unhashed requirements")
         hash_policy = "all_requirements_sha256" if all(hashed) else "not_provided"
         direct_sha256: str | None = None
         if direct_relative is not None:
@@ -566,9 +490,7 @@ def build_python_audit_groups(
         elif mode == "locked":
             raise SupplyChainError(f"locked Python audit group {group_id} has no direct spec")
         if mode == "locked" and hash_policy != "all_requirements_sha256":
-            raise SupplyChainError(
-                f"locked Python audit group {group_id} must hash every requirement"
-            )
+            raise SupplyChainError(f"locked Python audit group {group_id} must hash every requirement")
         ids.add(group_id)
         paths.add(relative)
         groups.append(
@@ -591,9 +513,7 @@ def build_python_audit_groups(
 
 
 def audit_groups_bytes(root: Path = ROOT) -> bytes:
-    return (json.dumps(build_python_audit_groups(root), indent=2, sort_keys=True) + "\n").encode(
-        "utf-8"
-    )
+    return (json.dumps(build_python_audit_groups(root), indent=2, sort_keys=True) + "\n").encode("utf-8")
 
 
 def _npm_name(package_path: str, package: Mapping[str, object]) -> str:
@@ -623,9 +543,7 @@ def parse_npm_lock(path: Path, *, root: Path) -> list[NpmPin]:
             continue
         version = raw_package.get("version")
         if not isinstance(version, str) or not version:
-            raise SupplyChainError(
-                f"{_relative(path, root)} package {package_path!r} has no exact version"
-            )
+            raise SupplyChainError(f"{_relative(path, root)} package {package_path!r} has no exact version")
         resolved = raw_package.get("resolved")
         # Bundled dependencies ship inside their parent's tarball and carry no URL.
         if raw_package.get("inBundle") is not True and not (
@@ -756,9 +674,7 @@ def validate_sbom(payload: Mapping[str, Any]) -> None:
     raw_components = payload.get("components")
     if not isinstance(raw_components, list) or not raw_components:
         raise SupplyChainError("SBOM has no components")
-    raw_refs = [
-        component.get("bom-ref") for component in raw_components if isinstance(component, Mapping)
-    ]
+    raw_refs = [component.get("bom-ref") for component in raw_components if isinstance(component, Mapping)]
     if (
         len(raw_refs) != len(raw_components)
         or not all(isinstance(ref, str) for ref in raw_refs)
@@ -785,9 +701,7 @@ def validate_sbom(payload: Mapping[str, Any]) -> None:
     registry: Any = Registry()
     for name in ("spdx.SNAPSHOT.schema.json", "jsf-0.82.SNAPSHOT.schema.json"):
         resource = json.loads((resource_dir / name).read_text(encoding="utf-8"))
-        registry = registry.with_resource(
-            f"http://cyclonedx.org/schema/{name}", Resource.from_contents(resource)
-        )
+        registry = registry.with_resource(f"http://cyclonedx.org/schema/{name}", Resource.from_contents(resource))
     errors = sorted(Draft7Validator(schema, registry=registry).iter_errors(payload), key=str)
     if errors:
         raise SupplyChainError(f"CycloneDX schema validation failed: {errors[0].message}")

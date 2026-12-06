@@ -1,10 +1,10 @@
 {
   "manifest_version": 3,
-  "name": "ComputerUseAgent Trace Recorder",
-  "short_name": "CUA Recorder",
-  "version": "0.5.0",
+  "name": "CADENCE Trace Recorder",
+  "short_name": "CADENCE",
+  "version": "1.0.0",
   "minimum_chrome_version": "151",
-  "description": "Consent-first, local-only interaction traces for matched human and computer-use-agent browser tasks.",
+  "description": "Consent-first, zero-PII sub-millisecond interaction trace recorder for CADENCE behavioral auditing.",
   "icons": {
     "16": "icons/16.png",
     "32": "icons/32.png",
@@ -25,7 +25,7 @@
     "service_worker": "src/background.js"
   },
   "action": {
-    "default_title": "ComputerUseAgent Trace Recorder",
+    "default_title": "CADENCE Trace Recorder",
     "default_popup": "popup/popup.html",
     "default_icon": {
       "16": "icons/16.png",

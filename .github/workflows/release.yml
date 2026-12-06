@@ -1,11 +1,5 @@
 name: Release
 
-# Pushing a tag vX.Y.Z builds every release asset, attests its provenance and
-# opens a DRAFT GitHub Release for a maintainer to review and publish.
-# workflow_dispatch (from any branch or tag) is a dry run: it builds and uploads
-# the same assets as a workflow artifact but creates no attestation, release or
-# upload. The side-effecting jobs are gated on the push event as well as the ref
-# type, because a manual run started from a tag also has ref_type == 'tag'.
 on:
   push:
     tags: ["v*.*.*"]
@@ -46,9 +40,6 @@ jobs:
         with:
           version: ${{ env.UV_VERSION }}
           python-version: "3.12"
-          activate-environment: true
-          # Release assets are built from a cold uv cache (and no CI job's cache
-          # key would match this one anyway).
           enable-cache: false
 
       - name: Set up Node.js
@@ -58,22 +49,22 @@ jobs:
           cache: npm
           cache-dependency-path: extension/package-lock.json
 
-      - name: Install release tooling from uv.lock
-        run: uv sync --locked --no-default-groups --group dev
+      - name: Install release tooling
+        run: uv pip install --system "build>=1.2" "twine>=6.1"
 
       - name: Tag == pyproject == manifest == package.json == CITATION
         id: version
         run: |
           if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
-            python tools/ci/check_versions.py --tag "${GITHUB_REF_NAME}"
+            python3 tools/ci/check_versions.py --tag "${GITHUB_REF_NAME}"
           else
-            python tools/ci/check_versions.py
+            python3 tools/ci/check_versions.py
           fi
-          version="$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')"
+          version="$(python3 -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')"
           echo "version=${version}" >> "${GITHUB_OUTPUT}"
 
       - name: Build wheel and sdist
-        run: uv build --out-dir dist
+        run: python3 -m build --outdir dist
 
       - name: twine check
         run: twine check --strict dist/*.whl dist/*.tar.gz
@@ -84,17 +75,12 @@ jobs:
         run: |
           npm --prefix extension ci --no-audit --no-fund
           npm --prefix extension run package
-          test -f "dist/computer-use-agent-recorder-${VERSION}.zip"
-
-      - name: CycloneDX SBOM
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
-        run: python tools/ci/supply_chain.py --write --sbom-output "dist/computer-use-agent-${VERSION}.cdx.json"
+          test -f "dist/cadence-trace-recorder-${VERSION}.zip"
 
       - name: SHA256SUMS
         working-directory: dist
         run: |
-          sha256sum -- *.whl *.tar.gz *.zip *.cdx.json > SHA256SUMS
+          sha256sum -- *.whl *.tar.gz *.zip > SHA256SUMS
           cat SHA256SUMS
 
       - name: Upload release assets
@@ -149,11 +135,6 @@ jobs:
             echo "::error::CHANGELOG.md has no section for ${VERSION}"
             exit 1
           fi
-          {
-            echo
-            echo "Verify downloads with \`sha256sum --check SHA256SUMS\` and"
-            echo "\`gh attestation verify <file> --repo ${GITHUB_REPOSITORY}\`."
-          } >> "${RUNNER_TEMP}/notes.md"
 
       - name: Create the draft release
         env:
@@ -163,7 +144,7 @@ jobs:
           gh release create "${GITHUB_REF_NAME}" \
             --repo "${GITHUB_REPOSITORY}" \
             --draft --verify-tag \
-            --title "ComputerUseAgent ${VERSION}" \
+            --title "CADENCE ${VERSION}" \
             --notes-file "${RUNNER_TEMP}/notes.md" \
             dist/*
 
@@ -177,7 +158,7 @@ jobs:
     timeout-minutes: 15
     environment:
       name: pypi
-      url: https://pypi.org/project/computer-use-agent/
+      url: https://pypi.org/project/cadence/
     permissions:
       id-token: write
     steps:

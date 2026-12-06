@@ -147,9 +147,7 @@ def _check_against_repository_manifest(run: dict[str, Any], manifest: dict[str, 
     if minimum is not None and isinstance(runtime, dict):
         major = _major(runtime.get("major_version", runtime.get("product_version")))
         if major is not None and major < minimum:
-            raise E2EBundleError(
-                f"E2E browser major version {major} is below minimum_chrome_version {minimum}"
-            )
+            raise E2EBundleError(f"E2E browser major version {major} is below minimum_chrome_version {minimum}")
 
 
 def _inside(path: Path, root: Path) -> bool:
@@ -181,10 +179,7 @@ def resolve_artifact(root: Path, value: str, *, repo_root: Path = REPO_ROOT) -> 
             break
     else:
         candidate = Path(text)
-        if candidate.is_absolute():
-            candidates = [candidate]
-        else:
-            candidates = [repo_root / candidate, root / candidate]
+        candidates = [candidate] if candidate.is_absolute() else [repo_root / candidate, root / candidate]
     for candidate in candidates:
         if candidate.is_file() and _inside(candidate, root):
             return candidate.resolve()
@@ -222,9 +217,7 @@ def validate_bundle(
     if expected_version:
         version = expected_version
     else:
-        repository_manifest = _repository_manifest(
-            manifest_path or repo_root / "extension" / "app" / "manifest.json"
-        )
+        repository_manifest = _repository_manifest(manifest_path or repo_root / "extension" / "app" / "manifest.json")
         version = str(repository_manifest["version"])
 
     run = _json(root / "run_manifest.json")
@@ -288,10 +281,7 @@ def validate_bundle(
     if not isinstance(generated, list) or not generated:
         raise E2EBundleError("validation_summary does not enumerate generated artifacts")
     for value in generated:
-        if (
-            not isinstance(value, str)
-            or not resolve_artifact(root, value, repo_root=repo_root).is_file()
-        ):
+        if not isinstance(value, str) or not resolve_artifact(root, value, repo_root=repo_root).is_file():
             raise E2EBundleError(f"generated artifact is missing: {value!r}")
 
     exports = _json(root / "exports_manifest.json").get("exports")

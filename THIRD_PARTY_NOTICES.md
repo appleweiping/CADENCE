@@ -1,61 +1,22 @@
-# Third-party notices
+# Third-Party Notices
 
-Original first-party code and text are licensed under the MIT License in
-[`LICENSE`](LICENSE). The licenses below apply only to their respective upstream
-projects and dependencies; the first-party MIT License does not relicense those
-materials. Package metadata is evidence about an upstream declaration, not
-independent legal advice.
+CADENCE (`src/cadence/`, `extension/`, `demo/`, and `benchmarks/`) is licensed under the MIT License (see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE)).
 
-## What this repository does not redistribute
+## Runtime & Development Dependencies
 
-The MIT License covers only first-party code and text. This repository does
-not contain, and contributions must not add:
+No third-party library source code is vendored inside the repository; dependencies are resolved from PyPI and the public npm registry:
 
-- FP-Agent upstream source, released data or model weights (the pinned research
-  checkout did not expose a redistribution license);
-- ScienceBoard VM images, snapshots, guest filesystems or source checkouts;
-- MiniWoB++ or other benchmark assets copied from a local checkout;
-- downloaded article or supplementary-material PDFs;
-- raw human traces, typed text, credentials, browser profiles, private logs or
-  machine-specific absolute paths;
-- upstream model weights, unless an exact-file review records explicit
-  redistribution authority.
+| Package | Usage | License |
+| :--- | :--- | :--- |
+| NumPy, SciPy, scikit-learn | Linear algebra, $O(Td)$ Wiener bridge estimation, `OCTD` eigendecomposition, metrics | BSD-3-Clause |
+| PyTorch | Two-tower gated `DeconfoundedBridgeMotifNet` (`GRL` + `SupCon`) and sequence baselines | BSD-3-Clause |
+| XGBoost | Gradient-boosted tree branch and tabular baselines | Apache-2.0 |
+| jsonschema | JSON Schema Draft 2020-12 trace validation | MIT |
+| ESLint, Puppeteer | Chrome Manifest V3 extension static analysis and Chromium E2E harness | MIT / Apache-2.0 |
 
-The research reports and talk PDFs of the predecessor project are not part of
-this repository; `research/PROVENANCE.md` links to them in the archived source
-repository. If a file's redistribution status is unclear, it is left out: a
-citation is never treated as a substitute for permission.
+## Public Research Datasets Referenced in Benchmarks
 
-## Components
+Benchmark evaluation scripts stream public external research corpora outside the repository checkout:
 
-| Component | How it is used | Upstream | License (as declared upstream) |
-|---|---|---|---|
-| jsonschema | runtime dependency of the Python package | <https://github.com/python-jsonschema/jsonschema> | MIT |
-| python-xlib, PyAutoGUI | optional `x11` extra for guest-side capture | <https://github.com/python-xlib/python-xlib>, <https://github.com/asweigart/pyautogui> | LGPL-2.1-or-later, BSD-3-Clause |
-| NumPy, scikit-learn, XGBoost, ijson, PyArrow, Requests | optional `research` extra for the analyses under `research/` | upstream project pages on PyPI | BSD-3-Clause, BSD-3-Clause, Apache-2.0, BSD-3-Clause, Apache-2.0, Apache-2.0 |
-| Puppeteer / Puppeteer Core | 25.4.0, extension E2E harness (development only); 25.8.0 in the archived Week 1 browser host | <https://github.com/puppeteer/puppeteer> | Apache-2.0 |
-| Chrome for Testing | downloaded by Puppeteer at test time; never redistributed | <https://github.com/GoogleChromeLabs/chrome-for-testing> | Chromium licenses |
-| ESLint, @eslint/js, globals | extension linting (development only) | <https://github.com/eslint/eslint>, <https://github.com/sindresorhus/globals> | MIT |
-| Browser-Use | 0.11.5, archived research adapter/pilot | <https://github.com/browser-use/browser-use> | MIT |
-| BrowserGym / browsergym-miniwob | 0.14.1, archived benchmark adapter | <https://github.com/ServiceNow/BrowserGym> | Apache-2.0 |
-| Skyvern | 1.0.47, archived self-hosted adapter/pilot; source not vendored | <https://github.com/Skyvern-AI/skyvern> | AGPL-3.0 |
-| Stagehand | 3.7.1, historical only; not installed or executed by any current entry point | <https://github.com/browserbase/stagehand> | MIT |
-| MiniWoB++ | commit `7fd85d71…`, task source referenced by the archived harness | <https://github.com/Farama-Foundation/miniwob-plusplus> | MIT |
-| ScienceBoard | commit `c8d5010b…`, VM/source protocol referenced by the archived harness | <https://github.com/OS-Copilot/ScienceBoard> | MIT |
-| desktop-env | 0.1.22, interface reference for the narrow compatibility layer in `research/scienceboard/runtime_compat/` (see its `NOTICE.md`); upstream package code is not bundled | <https://github.com/xlang-ai/OSWorld> | Apache-2.0 |
-| FP-Agent | commit `e614e2f0…`, released-model and data reproduction | <https://github.com/ethanbwang/fp-agent> | no license file in the pinned checkout; do not redistribute upstream code, data or weights without permission |
-
-## Version inventories
-
-The lockfiles are the authoritative version inventories:
-
-- `uv.lock`: the Python package, its extras and the test, lint and dev tools;
-- `extension/package-lock.json`: the extension's development graph;
-- `research/**/requirements*.lock`, `research/**/requirements*.txt` and
-  `research/**/package-lock.json` (the Week 1 Node adapter and the scientific
-  simulator harness, which pins Puppeteer 25.4.0): frozen research
-  environments, kept for provenance. Every npm lock entry must resolve from
-  `https://registry.npmjs.org/` (`tools/ci/supply_chain.py` enforces it).
-
-Every GitHub Release attaches a CycloneDX SBOM generated from these files by
-`tools/ci/supply_chain.py`, with each component's source manifests recorded.
+- **FP-Agent** (*Wang et al., 2026*, `arXiv:2605.01247`) — Human and 7 CUA browser interaction sessions.
+- **Known By Their Actions** (*Lugoloobi et al., 2026*, `arXiv:2605.14786`, `CoffeeGitta/known-actions-traces`) — 14-LLM multi-benchmark interaction traces (CC-BY-4.0).

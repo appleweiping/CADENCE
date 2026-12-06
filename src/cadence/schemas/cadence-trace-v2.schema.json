@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/appleweiping/CADENCE/schemas/cadence-trace-v2.schema.json",
+  "title": "CADENCE Behavioral Interaction Trace v2",
+  "description": "Privacy-safe, high-resolution sub-millisecond browser interaction trace for CADENCE behavioral evaluation and human-agent takeover segmentation.",
+  "type": "object",
+  "required": ["schema_version", "metadata", "events"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "enum": ["cadence-trace-v2", "cui-trace-v2"]
+    },
+    "metadata": {
+      "type": "object",
+      "required": ["session_id"],
+      "additionalProperties": false,
+      "properties": {
+        "session_id": { "type": "string", "minLength": 1 },
+        "actor_type": { "type": "string", "enum": ["human", "agent", "hybrid", "unknown"] },
+        "agent_family": { "type": "string" },
+        "task_id": { "type": "string" },
+        "participant_id": { "type": "string" },
+        "page_origin": { "type": "string" },
+        "recorder_version": { "type": "string" },
+        "recorded_at_utc": { "type": "string" }
+      }
+    },
+    "ground_truth_switches": {
+      "type": "array",
+      "items": { "type": "integer", "minimum": 0 }
+    },
+    "step_actor_labels": {
+      "type": "array",
+      "items": { "type": "integer", "enum": [0, 1] }
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type", "t_session_ms"],
+        "additionalProperties": false,
+        "properties": {
+          "seq": { "type": "integer", "minimum": 1 },
+          "type": {
+            "type": "string",
+            "enum": [
+              "pointermove", "pointerdown", "pointerup", "click", "dblclick",
+              "contextmenu", "wheel", "scroll", "keydown", "keyup",
+              "focusin", "focusout", "input", "change", "paste",
+              "navigation", "beforeunload", "visibilitychange"
+            ]
+          },
+          "t_session_ms": { "type": "number", "minimum": 0 },
+          "document_epoch": { "type": "integer", "minimum": 1 },
+          "viewport": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "width": { "type": "number", "minimum": 1 },
+              "height": { "type": "number", "minimum": 1 }
+            }
+          },
+          "pointer": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "client_x": { "type": "number" },
+              "client_y": { "type": "number" },
+              "button": { "type": "integer", "minimum": -1, "maximum": 5 }
+            }
+          },
+          "wheel": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "delta_x": { "type": "number" },
+              "delta_y": { "type": "number" }
+            }
+          },
+          "scroll": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "scroll_x": { "type": "number" },
+              "scroll_y": { "type": "number" },
+              "pct": { "type": "number", "minimum": 0, "maximum": 100 }
+            }
+          },
+          "keyboard": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "key_class": {
+                "type": "string",
+                "enum": ["printable_char", "correction", "navigation_key", "cursor_key", "modifier", "function_key"]
+              },
+              "repeat": { "type": "boolean" },
+              "hold_ms": { "type": ["number", "null"], "minimum": 0 }
+            }
+          },
+          "target": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "tag": { "type": "string" },
+              "selector_hint": { "type": "string" },
+              "dom_depth": { "type": "integer", "minimum": 0 },
+              "is_link": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

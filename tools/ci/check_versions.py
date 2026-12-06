@@ -103,12 +103,11 @@ def collect_versions(root: Path = ROOT) -> list[VersionSource]:
         ),
         _read("CITATION.cff version", _regex_version, root / "CITATION.cff", CFF_VERSION_RE),
     ]
-    # Optional: only checked while the package keeps a literal fallback version.
-    init = root / "src" / "computer_use_agent" / "__init__.py"
+    init = root / "src" / "cadence" / "__init__.py"
     if init.is_file() and INIT_VERSION_RE.search(init.read_text(encoding="utf-8")):
         sources.append(
             _read(
-                "src/computer_use_agent/__init__.py fallback __version__",
+                "src/cadence/__init__.py __version__",
                 _regex_version,
                 init,
                 INIT_VERSION_RE,
@@ -163,10 +162,7 @@ def check(root: Path = ROOT, *, tag: str | None = None) -> list[str]:
                 problems.append(f"tag {tag!r}: {tag_version!r} != {canonical!r}")
             changelog = root / "CHANGELOG.md"
             heading = re.compile(rf"^## \[{re.escape(canonical)}\]", re.M)
-            if (
-                not changelog.is_file()
-                or heading.search(changelog.read_text(encoding="utf-8")) is None
-            ):
+            if not changelog.is_file() or heading.search(changelog.read_text(encoding="utf-8")) is None:
                 problems.append(f"CHANGELOG.md has no '## [{canonical}]' section")
     return problems
 

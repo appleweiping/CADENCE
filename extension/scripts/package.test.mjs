@@ -74,7 +74,7 @@ test("the real packager builds the ZIP through the resolved interpreter", { skip
     assert.equal(main(["--output-dir", outputDirectory], { stderr: sink(), stdio: "ignore" }), 0);
     const archives = readdirSync(outputDirectory).filter((name) => name.endsWith(".zip"));
     assert.equal(archives.length, 1);
-    assert.match(archives[0], /^computer-use-agent-recorder-\d+\.\d+\.\d+\.zip$/);
+    assert.match(archives[0], /^cadence-trace-recorder-\d+\.\d+\.\d+\.zip$/);
     assert.equal(existsSync(path.join(outputDirectory, `${archives[0]}.tmp`)), false);
   } finally {
     rmSync(outputDirectory, { recursive: true, force: true });

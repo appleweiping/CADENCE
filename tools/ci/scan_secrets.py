@@ -1,9 +1,8 @@
-"""Scan repository text for credentials without ever printing the matched values.
+"""Scan repository text for credentials and private API endpoints without ever printing matched values.
 
 By default every file Git would track (committed plus untracked, minus
-.gitignore) is scanned to EOF, including archived research evidence. Opaque
-binary formats are skipped. Pass explicit paths (as pre-commit does) to scan
-only those files.
+.gitignore) is scanned to EOF. Opaque binary formats are skipped. Pass explicit
+paths (as pre-commit does) to scan only those files.
 
 Usage::
 
@@ -14,6 +13,7 @@ Usage::
 from __future__ import annotations
 
 import argparse
+import hashlib
 import math
 import re
 import subprocess
@@ -35,6 +35,7 @@ BINARY_SUFFIXES = frozenset(
         ".mp4",
         ".npz",
         ".pdf",
+        ".pkl",
         ".png",
         ".pptx",
         ".pyz",
@@ -49,7 +50,6 @@ BINARY_SUFFIXES = frozenset(
         ".zip",
     }
 )
-# Directories that are never repository content even when they are not ignored.
 EXCLUDED_PARTS = frozenset({".git", ".venv", "node_modules", ".nox", "__pycache__"})
 PLACEHOLDER_MARKERS = (
     "changeme",
@@ -70,9 +70,15 @@ DIRECT_PATTERNS = (
     ("npm-token", re.compile(r"\bnpm_[A-Za-z0-9]{36}\b")),
     ("pypi-token", re.compile(r"\bpypi-AgE[A-Za-z0-9_-]{50,}\b")),
     ("private-key", re.compile(r"-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY-----")),
-    # Capability links grant access to private projects; publish the public URL instead.
     ("osf-view-only-link", re.compile(r"\bview_only=[0-9a-f]{16,}\b")),
 )
+# SHA-256 digests of private relay/proxy hostnames that must never be committed.
+FORBIDDEN_HOST_SHA256 = frozenset(
+    {
+        "d92b70e184e4e7545b4bec6fd6dc4fc058a685eb8b8638fc3e941db81d8f590c",
+    }
+)
+HOST_CANDIDATE_RE = re.compile(r"\b([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9-]{2,})+)\b", re.I)
 ASSIGNMENT_RE = re.compile(
     r"(?i)[\"']?\b(?:api[_-]?key|access[_-]?token|auth[_-]?token|client[_-]?secret|password|passwd)"
     r"\b[\"']?\s*[:=]\s*[\"'](?P<value>[A-Za-z0-9_./+=-]{16,})[\"']"
@@ -97,13 +103,13 @@ def _is_placeholder(value: str) -> bool:
 
 
 def _scan_line(path: Path, line_number: int, line: str) -> list[SecretFinding]:
-    findings = [
-        SecretFinding(rule, path, line_number)
-        for rule, pattern in DIRECT_PATTERNS
-        if pattern.search(line)
-    ]
-    # A provider-specific match is already decisive; do not report the same
-    # value again under the generic entropy rule.
+    findings = [SecretFinding(rule, path, line_number) for rule, pattern in DIRECT_PATTERNS if pattern.search(line)]
+    for m in HOST_CANDIDATE_RE.finditer(line):
+        host_l = m.group(1).lower()
+        digest = hashlib.sha256(host_l.encode("utf-8")).hexdigest()
+        if digest in FORBIDDEN_HOST_SHA256:
+            findings.append(SecretFinding("forbidden-private-api-host", path, line_number))
+            break
     if findings:
         return findings
     assignment = ASSIGNMENT_RE.search(line)
@@ -129,9 +135,6 @@ def scan_paths(root: Path, relative_paths: Iterable[Path]) -> list[SecretFinding
         with path.open("rb") as binary_handle:
             if b"\x00" in binary_handle.read(8192):
                 continue
-        # Scan to EOF without a size exemption: large public datasets and
-        # citation tables must not make the gate size-dependent. Decoding is
-        # tolerant, while known opaque formats are excluded above.
         with path.open("r", encoding="utf-8", errors="replace") as text_handle:
             for line_number, line in enumerate(text_handle, 1):
                 findings.extend(_scan_line(relative_path, line_number, line))
@@ -157,19 +160,15 @@ def _relative_to_root(root: Path, path: Path) -> Path:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     parser.add_argument("files", nargs="*", type=Path, help="scan only these files")
     parser.add_argument("--root", type=Path, default=ROOT)
     args = parser.parse_args(argv)
     root = args.root.resolve()
-    if args.files:
-        paths = [_relative_to_root(root, path) for path in args.files]
-    else:
-        paths = git_visible_paths(root)
+    paths = [_relative_to_root(root, path) for path in args.files] if args.files else git_visible_paths(root)
     findings = scan_paths(root, paths)
     if findings:
         for finding in findings:
-            # Never print the matched text or captured value.
             print(f"ERROR {finding.path.as_posix()}:{finding.line}: possible {finding.rule}")
         return 1
     print(f"PASS: no credential patterns found in {len(paths)} scanned path(s)")

@@ -1,0 +1,32 @@
+{
+  "schema_version": "cadence-trace-v2",
+  "metadata": {
+    "session_id": "example-human-checkout-01",
+    "actor_type": "human",
+    "agent_family": "Human",
+    "task_id": "Shopping",
+    "participant_id": "anon-h-001",
+    "page_origin": "https://shop.example.org",
+    "recorder_version": "1.0.0"
+  },
+  "events": [
+    {"seq": 1, "type": "pointermove", "t_session_ms": 0.0, "document_epoch": 1, "viewport": {"width": 1280, "height": 800}, "pointer": {"client_x": 140, "client_y": 210}, "target": {"tag": "div", "dom_depth": 3}},
+    {"seq": 2, "type": "pointermove", "t_session_ms": 28.4, "document_epoch": 1, "pointer": {"client_x": 235, "client_y": 248}, "target": {"tag": "div", "dom_depth": 4}},
+    {"seq": 3, "type": "pointermove", "t_session_ms": 61.2, "document_epoch": 1, "pointer": {"client_x": 362, "client_y": 294}, "target": {"tag": "button", "dom_depth": 5}},
+    {"seq": 4, "type": "pointermove", "t_session_ms": 112.7, "document_epoch": 1, "pointer": {"client_x": 368, "client_y": 297}, "target": {"tag": "button", "dom_depth": 5}},
+    {"seq": 5, "type": "pointermove", "t_session_ms": 198.5, "document_epoch": 1, "pointer": {"client_x": 369, "client_y": 298}, "target": {"tag": "button", "dom_depth": 5}},
+    {"seq": 6, "type": "pointerdown", "t_session_ms": 234.1, "document_epoch": 1, "pointer": {"client_x": 369, "client_y": 298, "button": 0}, "target": {"tag": "button", "dom_depth": 5}},
+    {"seq": 7, "type": "pointerup", "t_session_ms": 318.9, "document_epoch": 1, "pointer": {"client_x": 369, "client_y": 298, "button": 0}, "target": {"tag": "button", "dom_depth": 5}},
+    {"seq": 8, "type": "click", "t_session_ms": 319.4, "document_epoch": 1, "pointer": {"client_x": 369, "client_y": 298, "button": 0}, "target": {"tag": "button", "dom_depth": 5}},
+    {"seq": 9, "type": "pointermove", "t_session_ms": 580.2, "document_epoch": 1, "pointer": {"client_x": 420, "client_y": 185}, "target": {"tag": "input", "dom_depth": 4}},
+    {"seq": 10, "type": "pointerdown", "t_session_ms": 712.0, "document_epoch": 1, "pointer": {"client_x": 442, "client_y": 176, "button": 0}, "target": {"tag": "input", "dom_depth": 4}},
+    {"seq": 11, "type": "pointerup", "t_session_ms": 794.5, "document_epoch": 1, "pointer": {"client_x": 442, "client_y": 176, "button": 0}, "target": {"tag": "input", "dom_depth": 4}},
+    {"seq": 12, "type": "keydown", "t_session_ms": 1020.4, "document_epoch": 1, "keyboard": {"key_class": "printable_char", "repeat": false}, "target": {"tag": "input", "dom_depth": 4}},
+    {"seq": 13, "type": "keydown", "t_session_ms": 1092.1, "document_epoch": 1, "keyboard": {"key_class": "printable_char", "repeat": false}, "target": {"tag": "input", "dom_depth": 4}},
+    {"seq": 14, "type": "keyup", "t_session_ms": 1126.8, "document_epoch": 1, "keyboard": {"key_class": "printable_char", "repeat": false, "hold_ms": 106.4}, "target": {"tag": "input", "dom_depth": 4}},
+    {"seq": 15, "type": "keyup", "t_session_ms": 1189.3, "document_epoch": 1, "keyboard": {"key_class": "printable_char", "repeat": false, "hold_ms": 97.2}, "target": {"tag": "input", "dom_depth": 4}},
+    {"seq": 16, "type": "keydown", "t_session_ms": 1340.0, "document_epoch": 1, "keyboard": {"key_class": "correction", "repeat": false}, "target": {"tag": "input", "dom_depth": 4}},
+    {"seq": 17, "type": "keyup", "t_session_ms": 1418.2, "document_epoch": 1, "keyboard": {"key_class": "correction", "repeat": false, "hold_ms": 78.2}, "target": {"tag": "input", "dom_depth": 4}},
+    {"seq": 18, "type": "wheel", "t_session_ms": 1780.5, "document_epoch": 1, "wheel": {"delta_x": 3.5, "delta_y": 185.0}, "target": {"tag": "main", "dom_depth": 2}}
+  ]
+}

@@ -99,7 +99,7 @@ test("machine-readable coverage lists 59 unique browser listeners", () => {
 });
 
 test("JSON schema and minimal example preserve the cui-trace-v1 contract", () => {
-  const schema = JSON.parse(readProject("src/computer_use_agent/schemas/cui-trace-v1.schema.json"));
+  const schema = JSON.parse(readProject("src/cadence/schemas/cui-trace-v1.schema.json"));
   const example = JSON.parse(readProject("examples/traces/minimal-session.json"));
   const historicalStandalone = JSON.parse(readProject(
     "extension/test/fixtures/agent_demo_trace.json"
@@ -156,10 +156,10 @@ test("JSON schema and minimal example preserve the cui-trace-v1 contract", () =>
 });
 
 test("TraceEnvelopeV2 schema is closed and keeps V1 compatibility fields", () => {
-  const schema = JSON.parse(readProject("src/computer_use_agent/schemas/cui-trace-v2.schema.json"));
+  const schema = JSON.parse(readProject("src/cadence/schemas/cui-trace-v2.schema.json"));
   const example = JSON.parse(readProject("examples/traces/minimal-session-v2.json"));
   const extensionV04 = JSON.parse(readProject(
-    "research/evidence/recorder_e2e_v0.4.0/agent_extension_e2e_trace.json"
+    "extension/test/fixtures/agent_extension_e2e_trace.json"
   ));
   const metadata = schema.$defs.metadata;
   const event = schema.$defs.event;
@@ -238,7 +238,7 @@ test("the manifest is the single version source for package metadata and UI", ()
   assert.equal(pkg.version, manifest.version);
   assert.equal(lock.version, manifest.version);
   assert.equal(lock.packages[""].version, manifest.version);
-  assert.equal(pkg.name, "computer-use-agent-recorder");
+  assert.equal(pkg.name, "cadence-trace-recorder");
   assert.equal(pkg.private, true);
   assert.equal(pkg.engines.node, ">=22.12");
   const popupHtml = read("popup/popup.html");
@@ -284,8 +284,8 @@ test("declared icons exist as PNG files with the declared dimensions", () => {
 
 test("branding is neutral and carries no institution- or person-specific text", () => {
   const manifest = JSON.parse(read("manifest.json"));
-  assert.equal(manifest.name, "ComputerUseAgent Trace Recorder");
-  assert.equal(manifest.short_name, "CUA Recorder");
+  assert.equal(manifest.name, "CADENCE Trace Recorder");
+  assert.equal(manifest.short_name, "CADENCE");
   assert.equal(manifest.action.default_title, manifest.name);
   const textFiles = [
     ...listFiles(APP_ROOT),

@@ -1,0 +1,20 @@
+{
+  "audit_skill": "paper-claim-audit",
+  "verdict": "WARN",
+  "reason_code": "UNVERIFIABLE_DELTA_CLAIM",
+  "summary": "All ~139 directly verifiable quantitative claims in main.tex — including every BA, ECE, F1, AUROC, IoU, speedup, episode count, ablation delta, homogenization percentage, and bibliographic entry — match the ground-truth benchmark JSON exactly within stated rounding precision. One claim cannot be verified from the supplied digest: the Figure 1 caption assertion that OCTD reduces cross-task calibration error by 71.4%, for which no directly named JSON field provides a w/o-OCTD cross-task ECE value to compute the delta, and the nearby cross-site ECE ablation data implies a materially smaller OCTD contribution (~10%). This warrants a WARN rather than FAIL because the number is unverifiable rather than explicitly contradicted.",
+  "audited_input_hashes": {
+    "main.tex": "sha256:5ba667de1a96709dc8bc824494a5c76f8706ffdfa155226d59b2e446ed2a1510",
+    "references.bib": "sha256:6a33e2f127993d8f9be7aff9ce21c13851ddfbfd2af1427e0b2df54e0fe628de"
+  },
+  "trace_path": ".aris/traces/paper-claim-audit.jsonl",
+  "thread_id": "cvpr2027-paper-claim-audit-msg_9127dd11f9664a2294624d72cac31efe",
+  "executor_model": "gemini-3.1-pro",
+  "executor_family": "google",
+  "reviewer_model": "claude-opus-5-5",
+  "reviewer_family": "anthropic",
+  "review_independence": "cross-family",
+  "acceptance_status": "accepted",
+  "reviewer_reasoning": "high",
+  "generated_at": "2026-12-06T19:09:42Z"
+}

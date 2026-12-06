@@ -55,9 +55,7 @@ YAML_INDICATORS = (">", "|", "*", "&", "!", "{", "[")
 SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 DOCKER_DIGEST_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
 VERSION_COMMENT_RE = re.compile(r"\bv?\d+(?:\.\d+){0,2}\b")
-UNRECOGNISED = (
-    "unrecognised `uses:` form; write `uses: owner/repo@<40-char SHA> # vX.Y.Z` on one line"
-)
+UNRECOGNISED = "unrecognised `uses:` form; write `uses: owner/repo@<40-char SHA> # vX.Y.Z` on one line"
 
 
 @dataclass(frozen=True)
@@ -122,19 +120,13 @@ def check_workflow(path: Path) -> list[PinViolation]:
             continue
         if action.startswith("docker://"):
             if reference.ref is None or DOCKER_DIGEST_RE.fullmatch(reference.ref) is None:
-                violations.append(
-                    PinViolation(path, reference.line, f"{action} is not pinned by sha256 digest")
-                )
+                violations.append(PinViolation(path, reference.line, f"{action} is not pinned by sha256 digest"))
             continue
         if reference.ref is None or SHA_RE.fullmatch(reference.ref) is None:
-            violations.append(
-                PinViolation(path, reference.line, f"{action} is not pinned to a 40-character SHA")
-            )
+            violations.append(PinViolation(path, reference.line, f"{action} is not pinned to a 40-character SHA"))
         if VERSION_COMMENT_RE.search(reference.comment) is None:
             violations.append(
-                PinViolation(
-                    path, reference.line, f"{action} SHA lacks a human-readable version comment"
-                )
+                PinViolation(path, reference.line, f"{action} SHA lacks a human-readable version comment")
             )
     return sorted(violations, key=lambda violation: violation.line)
 
@@ -173,9 +165,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         scope = str(args.workflow_dir)
     if violations:
         for violation in violations:
-            location = (
-                f"{violation.path}:{violation.line}" if violation.line else str(violation.path)
-            )
+            location = f"{violation.path}:{violation.line}" if violation.line else str(violation.path)
             print(f"ERROR {location}: {violation.message}")
         return 1
     print(f"PASS: all third-party Actions in {scope} use immutable SHAs with version comments")

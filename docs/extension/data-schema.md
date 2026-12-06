@@ -5,16 +5,16 @@ Current schema identifier: `cui-trace-v2` (TraceEnvelopeV2).
 The JSON Schemas are packaged with the Python library and are the single source
 of truth:
 
-- [`src/computer_use_agent/schemas/cui-trace-v2.schema.json`](../../src/computer_use_agent/schemas/cui-trace-v2.schema.json)
+- [`src/cadence/schemas/cui-trace-v2.schema.json`](../../src/cadence/schemas/cui-trace-v2.schema.json)
   (closed, current)
-- [`src/computer_use_agent/schemas/cui-trace-v1.schema.json`](../../src/computer_use_agent/schemas/cui-trace-v1.schema.json)
+- [`src/cadence/schemas/cui-trace-v1.schema.json`](../../src/cadence/schemas/cui-trace-v1.schema.json)
   (legacy compatibility)
 
 Non-human documentation samples:
 [`examples/traces/minimal-session-v2.json`](../../examples/traces/minimal-session-v2.json)
 and [`examples/traces/minimal-session.json`](../../examples/traces/minimal-session.json).
 Validate a file with
-`computer-use-agent validate --schema cui-trace-v2 --input <file>`.
+`cadence validate <file>`.
 
 New captures use V2. V1→V2 migration is deterministic, and a V2 session can be
 projected back to the strict V1 shape for a legacy consumer; the projection

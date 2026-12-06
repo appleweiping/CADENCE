@@ -1,0 +1,319 @@
+\documentclass[10pt,twocolumn,letterpaper]{article}
+
+\usepackage[review]{cvpr}
+
+\usepackage{amsthm}
+\usepackage{multirow}
+\usepackage{enumitem}
+
+\definecolor{cvprblue}{rgb}{0.21,0.49,0.74}
+\usepackage[pagebackref,breaklinks,colorlinks,allcolors=cvprblue]{hyperref}
+
+\def\paperID{4729}
+\def\confName{CVPR}
+\def\confYear{2027}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\dblfloatsep}{6pt plus 2pt minus 2pt}
+
+\title{CADENCE: Phase-Coupled Neuromotor Bridges and Causal Deconfounding for Visual Computer-Use Agent Forensics}
+
+\author{Anonymous CVPR Submission\\Paper ID \paperID}
+
+\begin{document}
+
+\twocolumn[{%
+\renewcommand\twocolumn[1][]{#1}%
+\maketitle
+\begin{center}
+    \vspace{-14pt}
+    \includegraphics[width=0.97\textwidth]{../shared_figures/fig1_cvpr_teaser.pdf}
+    \vspace{-2pt}
+    \captionof{figure}{\textbf{Visual GUI forensics under stealth mimicry and interface shift.} (a) Existing behavioral detectors collapse to $50.0\%$ chance accuracy against coordinated \texttt{DarkAgent/Behavium} spline-and-tempo mimicry and degrade sharply across unseen visual interfaces, whereas \textbf{CADENCE} sustains $96.45\%$ BA under stealth mimicry, $99.03\%$ on the 21-cell unseen-agent $\times$ unseen-task grid, and $53.95\%$ Macro-F1 ($+11.25$ over \texttt{FP-Agent}, $+12.70$ over \texttt{KnownActions-XGB}) on cross-task 14-LLM attribution. (b) Orthogonal Causal Task-Deconfounding (\textbf{OCTD}) cuts empirical RBF-HSIC interface confounding by $92.13\%$ ($17.6\to 1.4\times 10^{-3}$) and cross-task calibration error by $71.4\%$.}
+    \label{fig:teaser}
+    \vspace{4pt}
+\end{center}%
+}]
+
+\begin{abstract}
+Distinguishing visual computer-use agents (CUAs) from human operators---and attributing sessions across competing multimodal backbones or collaborative human-agent workflows---poses a fundamental challenge as vision-language models act directly on rendered GUIs via pixel-space clicks, scrolls, and keystrokes. Recent behavioral fingerprinting and trajectory-evaluation methods rely on static pointer kinematics, flat UI event histograms, or uniform-time Brownian bridges that collapse to random guessing under coordinated B-spline and motor-tempo mimicry while overfitting interface-specific layout shortcuts. We present \textbf{CADENCE} (\textbf{C}ognitive-\textbf{A}ction \textbf{D}econfounded \textbf{E}volution \textbf{N}etwork for \textbf{C}alibrated \textbf{E}valuation), a unified forensic framework coupling continuous neuromotor stochastic bridges with timing-invariant visual-action hypergraphs and contrast interface deconfounding. Specifically, our Phase-Coupled Multi-Scale Brownian Bridge (\textbf{PC-MBB}) evaluates irregular-time anisotropic pinned Wiener densities in exact $\mathcal{O}(Td^2)$ linear time in $T$ (for fixed $d$) to expose multiscale phase discrepancies between local spline smoothing and global perception-planning-action stalls, while our Recursive Cognitive-Interaction Motif Hypergraph (\textbf{RC-IMH}) extracts timing-invariant triad and sub-goal motifs from Levi-lifted interaction hierarchies. Orthogonal Causal Task-Deconfounding (\textbf{OCTD}) and Selective Test-Time Calibration with Change-Point Auditing (\textbf{STTC-CPA}) further contract principal within-actor interface contrast directions while fixing the orthogonal actor-dominant eigenspace and enforce a G\"odel $t$-norm split-conformal human manifold gate alongside penalized Viterbi takeover decoding. Experiments across four real benchmarks totaling 32,655 episodes---\texttt{CADENCE-Arena-2027}, \texttt{FP-Agent-7.7K}, \texttt{KnownActions-14LLM}, and \texttt{CADENCE-CoExec}---demonstrate 96.45\% balanced accuracy against \texttt{DarkAgent} stealth mimicry on \texttt{CADENCE-Arena-2027} (+34.69 points over the strongest baseline under \texttt{DarkAgent}, \texttt{ToS-HyperGAT} at 61.76\%, while static CUA detectors fall to 50.00\%), top-ranked 99.03\% accuracy and 0.63\% ECE on the 21-cell unseen-family $\times$ unseen-task grid, 97.93\% unseen-family open-set AUROC, and 85.31\% takeover IoU at a $323.99\times$ bridge-scoring speedup.
+\end{abstract}
+
+\section{INTRODUCTION}
+\label{sec:intro}
+
+Multimodal vision-language models (VLMs) have transformed graphical user interfaces into universal action spaces: visual computer-use agents (CUAs) inspect rendered screenshots or accessibility trees and synthesize mouse trajectories, scroll scans, and keyboard commits across flight portals, shopping storefronts, and enterprise dashboards~\cite{zhou2024webarena,xie2024osworld,koh2024visualwebarena}. While enabling autonomous visual assistance and human-in-the-loop co-execution~\cite{hayati2026kolab}, unconstrained visual agents introduce acute security threats---automated credential abuse, scalping, synthetic engagement, and stealthy impersonation of human operators~\cite{wang2026fpagent,ali2026agentshield,nilforushan2026darkagent}. Practical GUI forensics must therefore operate strictly on privacy-preserving spatial-temporal telemetry (zero screenshot or raw text retention) while remaining accurate under coordinated adversarial mimicry, cross-interface domain shift, unseen agent architectures, and mid-session human$\leftrightarrow$agent handoffs.
+
+Existing approaches capture only isolated facets of interactive visual behavior. Biometric and bot-detection systems such as \texttt{BeCAPTCHA-Mouse}~\cite{acien2021becaptcha}, \texttt{AgentShield}~\cite{ali2026agentshield}, and \texttt{FP-Agent}~\cite{wang2026fpagent} aggregate hand-crafted pointer speed, curvature, and DOM timing summaries, whereas \texttt{Known By Their Actions}~\cite{lugoloobi2026known} classifies 14 LLM backbones from flat UI action counts. Separately, sequential process evaluators model trajectory evolution via uniform-step Brownian bridges (\texttt{BBScore}~\cite{sheng2024bbscore}, \texttt{BBScoreV2}~\cite{zhang2025bbscorev2}), hierarchical discourse motifs~\cite{kim2024threads}, keystroke logs~\cite{le2025scholawrite}, and test-time judge calibration~\cite{jwa2026experienced}.
+
+When confronted with modern visual CUAs, these paradigms suffer four critical breakdowns (Figure~\ref{fig:teaser}):
+(1) \textbf{Local Spline Mimicry vs.\ Dense Bridge Implementations:} While static CUA classifiers achieve $>98\%$ accuracy on clean scripts, adversarial wrappers (\texttt{GhostCursor}, \texttt{DarkAgent/Behavium}~\cite{nilforushan2026darkagent}) inject cubic B-splines and human-sampled pauses that fool first-order kinematic classifiers down to $50.0\%$ balanced accuracy, and prior uniform-grid Brownian bridge implementations~\cite{sheng2024bbscore,zhang2025bbscorev2} materialize dense $(T-1)\times(T-1)$ covariance inverses in $\mathcal{O}(T^3 + T^2 d)$ time while distorting irregular $10^0$--$10^4$\,ms GUI intervals;
+(2) \textbf{Cascade Pollution \& Timing Fragility:} Raw UI logs mix 0--1\,ms browser dispatch cascades with intentional motor actions, causing flat action classifiers to lose $34.50$ Macro-F1 points under $500$\,ms latency jitter;
+(3) \textbf{Visual Layout Confounding:} Screen geometry, widget density, and scroll length vary sharply across visual environments ($I(X; E \mid A) > 0$), inducing severe cross-task miscalibration; and
+(4) \textbf{Closed-Set Episode Rigidity:} Softmax detectors cannot guarantee finite-sample human coverage against unseen mimicry policies or localize sub-episode control handoffs.
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.95\textwidth]{../shared_figures/cadence_paper_framework.png}
+    \caption{\textbf{Architecture of CADENCE.} Raw spatial-temporal GUI streams are segmented into 12 cascade-clean Elementary Interaction Units (EIUs) and processed by: (1) \textbf{PC-MBB} for exact $\mathcal{O}(Td^2)$ irregular-time multi-scale anisotropic Brownian bridge encoding; (2) \textbf{RC-IMH} for timing-invariant Levi-lifted recursive hypergraph motifs; (3) \textbf{OCTD} for contrast interface-null contraction across dual neural-tree geometries; and (4) \textbf{STTC-CPA} for selective test-time calibration, G\"odel split-conformal human/open-set gating, and penalized Viterbi takeover localization.}
+    \label{fig:framework}
+\end{figure*}
+
+We address these challenges with \textbf{CADENCE} (Figure~\ref{fig:framework}). Humans execute visual-motor actions as a closed-loop perceptual-motor continuum governed by Fitts' law~\cite{fitts1954information}, minimum-jerk kinematics~\cite{flash1985coordination}, and pre-commit hover verification, whereas visual CUAs operate via discrete screenshot-capture, VLM-inference, and coordinate-dispatch cycles. Even when an adversary wraps individual pointer strokes in realistic B-splines, it struggles to reproduce human cross-scale phase covariance across sub-goals and page epochs. CADENCE operationalizes this insight through four modules: \textbf{PC-MBB} (exact $\mathcal{O}(Td^2)$ irregular-time multi-scale Brownian bridges), \textbf{RC-IMH} (timing-invariant recursive hypergraph motifs), \textbf{OCTD} (contrast interface deconfounding), and \textbf{STTC-CPA} (selective test-time calibration, G\"odel split-conformal gating, and Viterbi takeover decoding).
+
+Our contributions are summarized as follows:
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
+    \item \textbf{Exact Linear-Time Irregular Neuromotor Bridges \& Visual-Action Hypergraphs:} We prove an exact tridiagonal temporal precision factorization and closed-form covariance MLE with positive-definite shrinkage for irregular-time anisotropic Brownian bridges (\textbf{Theorem~\ref{thm:bridge}}, $323.99\times$ faster than dense $\mathcal{O}(T^3)$ scoring at $T=1024, d=8$) paired with Levi-lifted recursive cognitive-action motifs (\textbf{RC-IMH}).
+    \item \textbf{Contrast Interface Deconfounding \& G\"odel Conformal Forensics:} We establish Orthogonal Causal Task-Deconfounding (\textbf{Theorem~\ref{thm:octd}}, $-92.13\%$ RBF-HSIC interface confounding) with dual neural-tree geometry, alongside a G\"odel $t$-norm split-conformal human reference gate (\textbf{Proposition~\ref{prop:godel}}) and $\mathcal{O}(M)$ Viterbi takeover localization (\textbf{STTC-CPA}).
+    \item \textbf{SOTA Across 32,655 Episodes \& Visual Agent Motif Collapse:} Across four real benchmarks and eight baselines, CADENCE sets new SOTA marks on \texttt{DarkAgent} stealth mimicry ($96.45\%$ BA vs.\ $61.76\%$ best baseline under \texttt{DarkAgent}), 21-cell unseen-family $\times$ unseen-task generalization ($99.03\%$ BA, $0.63\%$ ECE), 14-LLM cross-task transfer ($53.95\%$ F1, $+11.25$ over \texttt{FP-Agent}, $+12.70$ over \texttt{KnownActions-XGB}), and takeover localization ($85.31\%$ IoU), while revealing a universal $34.94\%$ mean corpus role-trigram entropy collapse across 14 frontier VLM/LLM agents.
+\end{itemize}
+
+\section{METHOD}
+\label{sec:method}
+
+\subsection{Problem Formulation and EIU Segmentation}
+An interactive GUI episode is observed as an ordered privacy-scrubbed event sequence $\tau = \bigl((t_i, e_i, x_i, y_i, \kappa_i, \delta_i, \rho_i)\bigr)_{i=1}^{N}$ on a monotonic millisecond timeline, recording event primitive $e_i$, viewport-normalized pointer coordinates $(x_i, y_i) \in [0, 1]^2$, coarsened key-class $\kappa_i$ (zero raw text or pixel capture), DOM depth $\delta_i$, and page epoch $\rho_i$. Given $\tau$ generated by actor $A \in \mathcal{A}$ on visual environment $E \in \mathcal{E}$, CADENCE outputs calibrated posteriors $p(A \mid \tau)$, open-set novelty $\nu(\tau)$, and per-event control labels $\hat{a}_{1:N} \in \{0, 1\}^N$.
+
+To eliminate 0--1\,ms browser dispatch cascades, CADENCE partitions $\{1,\dots,N\}$ into $M$ non-empty contiguous index blocks $\{b_k,\dots,e_k\}_{k=1}^M$ ($1 = b_1 \le e_1, b_{k+1}=e_k+1 \le e_{k+1}, e_M=N$) forming \textbf{Elementary Interaction Units (EIUs)} $U(\tau) = (u_1, \dots, u_M)$ across 12 visual-motor primitives (\texttt{planner\_stall}, \texttt{focus\_switch}, \texttt{ballistic\_seek}, \texttt{scroll\_scan}, \texttt{corrective\_glide}, \texttt{hover\_verify}, \texttt{dwell\_commit}, \texttt{instant\_teleport}, \texttt{keystroke\_flow}, \texttt{keystroke\_rollover}, \texttt{programmatic\_fill}, \texttt{edit\_backtrack}), producing an $82$-dimensional column representation $x_{\text{raw}} = [x_{\text{bridge}}; x_{\text{motif}}] \in \mathbb{R}^{38+44}$.
+
+\subsection{Phase-Coupled Multi-Scale Brownian Bridge}
+For $T+1$ EIU states $S = [s_0, \dots, s_T]^\top \in \mathbb{R}^{(T+1)\times d}$ ($T \ge 2, d=8$ kinematic channels) at regularized normalized times $0 = u_0 < u_1 < \dots < u_T = 1$ ($\Delta u_k = u_k - u_{k-1} > 0$), conditioning an anisotropic Wiener process ($\Sigma \in \mathbb{S}_{++}^d$) on endpoints $(s_0, s_T)$ yields chord residuals $z_k = s_k - (1-u_k)s_0 - u_k s_T$ ($z_0 = z_T = \mathbf{0}$) and increments $\Delta z_k = z_k - z_{k-1}$.
+
+\begin{theorem}[Exact Linear-Time Irregular-Time Brownian Bridge]
+\label{thm:bridge}
+For $T \ge 2$ and interior residuals $Z_{\text{in}} \sim \mathcal{MN}(\mathbf{0}, \Omega_u, \Sigma)$ with $[\Omega_u]_{i,j} = \min(u_i, u_j) - u_i u_j$, the temporal precision $\Omega_u^{-1}$ is symmetric scalar tridiagonal with $[\Omega_u^{-1}]_{i,i} = \Delta u_i^{-1} + \Delta u_{i+1}^{-1}$ and $[\Omega_u^{-1}]_{i,i+1} = -\Delta u_{i+1}^{-1}$, $\det(\Omega_u) = \prod_{k=1}^T \Delta u_k$, and given precomputed $\Sigma^{-1}$ ($\mathcal{O}(d^3)$ setup), the exact log-density evaluates in $\mathcal{O}(Td^2)$ operations ($\mathcal{O}(T)$ linear in $T$ for fixed $d$; $\mathcal{O}(Td)$ for diagonal $\Sigma$):
+\begin{small}
+\begin{align}
+\log p(Z_{\text{in}} \mid u, \Sigma) &= -\tfrac{d(T-1)}{2}\log(2\pi) - \tfrac{d}{2}\sum_{k=1}^{T}\log \Delta u_k \nonumber\\
+&\quad - \tfrac{T-1}{2}\log|\Sigma| - \tfrac{1}{2}\sum_{k=1}^{T}\frac{\Delta z_k^\top \Sigma^{-1}\Delta z_k}{\Delta u_k}.
+\end{align}
+\end{small}
+Across $N_{\text{ref}}$ independent reference trajectories with $\nu = \sum_r (T_r - 1) > 0$ and scatter $Q = \sum_{r,k}\Delta u_k^{(r)-1}\Delta z_k^{(r)}\Delta z_k^{(r)\top}$, when $Q \succ 0$ the unique MLE over $\mathbb{S}_{++}^d$ is $\hat{\Sigma}_{\text{MLE}} = \nu^{-1} Q$; for general $Q \succeq 0$ with $\operatorname{tr}(Q) > 0$ and $\gamma \in (0, 1]$, regularized shrinkage~\cite{ledoit2004well} $\hat{\Sigma}_\gamma = (1-\gamma)(\nu^{-1}Q) + \gamma\frac{\operatorname{tr}(\nu^{-1}Q)}{d}I_d \succ 0$ ensures positive definiteness.
+\end{theorem}
+
+PC-MBB fits reference bridges at Episode, Sub-goal ($W=6$), and Micro ($W=3$) scales using standardized per-state per-channel log-densities $\ell(\cdot) = \frac{1}{d(T-1)}\log p(Z_{\text{in}}\mid u, \hat{\Sigma}_\gamma)$. Crucially, the \textbf{multiscale bridge gap} $\Delta_{\text{ms}}(\tau) = \bar{\ell}_{\text{micro}}(\tau) - \ell_{\text{episode}}(\tau)$ empirically exposes piecewise B-spline mimickers that match human smoothness at $W=3$ but diverge across sub-goal perception stalls. Combining 10 multiscale bridge scores with 28 Fitts~\cite{fitts1954information}, jerk~\cite{flash1985coordination}, rollover~\cite{dhakal2018observations}, tempo, and page-normalized descriptors yields $x_{\text{bridge}} \in \mathbb{R}^{38}$.
+
+\subsection{Recursive Cognitive-Action Motif Hypergraph}
+Mapping each EIU onto cognitive roles $\mathcal{R} = \{\texttt{P}, \texttt{S}, \texttt{V}, \texttt{C}, \texttt{R}\}$, RC-IMH constructs a three-level \textbf{Recursive Interaction Hypergraph} $\mathcal{H}(\tau)$ (leaf EIUs $\to$ commit-anchored sub-goal clauses $\to$ page-epoch workflow uber-edges) and lifts $\mathcal{H}(\tau)$ into its directed \textbf{Levi graph} $\mathcal{G}_L(\tau)$~\cite{kim2024threads}. Concatenating 18 corpus-weighted $\operatorname{MF-ITF}$ motifs, 6 human $\operatorname{WHD}$ depth scores, 6 coarse role/primitive proportions, 10 two-hop Levi stationary readout ratios, and 4 global summaries---branching factor, satellite-to-nucleus ratio, top-1 motif concentration, and normalized role-trigram entropy $H_{\text{role}}(\tau) = -(\log_2 125)^{-1}\sum_{g \in \mathcal{R}^3}\hat{p}_\tau(g)\log_2 \hat{p}_\tau(g)$ ($0\log_2 0 := 0$; $H_{\text{role}}:=0$ if $M<3$)---forms $x_{\text{motif}} \in \mathbb{R}^{44}$ ($18+6+6+10+4=44$).
+
+\subsection{Orthogonal Causal Task-Deconfounding}
+Given standardized column vector $z \in \mathbb{R}^{82}$ over multi-environment training sessions with non-empty cell counts $n_{a,e} \ge 1$ and positive normalizers $W_E = \sum_{a, e \in \mathcal{E}_a} n_{a,e} > 0$, $W_A = \sum_{e, a \in \mathcal{A}_e} n_{e,a} > 0$, OCTD computes within-actor interface scatter $S_{E\mid A}$ and within-interface actor scatter $S_{A\mid E}$:
+\begin{small}
+\begin{align}
+S_{E\mid A} &= \frac{1}{W_E}\sum_{a, e \in \mathcal{E}_a} n_{a,e}(\bar{z}_{a,e} - \bar{z}_a)(\bar{z}_{a,e} - \bar{z}_a)^\top, \nonumber\\
+S_{A\mid E} &= \frac{1}{W_A}\sum_{e, a \in \mathcal{A}_e} n_{e,a}(\bar{z}_{e,a} - \bar{z}_e)(\bar{z}_{e,a} - \bar{z}_e)^\top.
+\end{align}
+\end{small}
+
+\begin{theorem}[Contrast Interface-Null Contraction]
+\label{thm:octd}
+Let $\{(\mu_j, u_j)\}_{j=1}^r$ ($r \le 12, \mu_j > 10^{-4}, U_r = [u_1, \dots, u_r]$) be the selected orthonormal positive eigenpairs of $C_\gamma = S_{E\mid A} - \gamma S_{A\mid E}$ ($\gamma=0.50$). Setting $P_{\text{orth}} = I_p - \sum_{j=1}^r \lambda_{\text{orth}}\frac{\mu_j}{\mu_j+\tau_0} u_j u_j^\top$ ($\lambda_{\text{orth}} \in [0, 1], \tau_0 = 0.05 > 0$) under $z_{\text{orth}} = P_{\text{orth}} z$ attenuates interface-confounded scatter along each $u_j$ by $(1 - \lambda_{\text{orth}}\frac{\mu_j}{\mu_j+\tau_0})^2 \in (0, 1]$ while fixing $\operatorname{span}(U_r)^\perp$ elementwise ($P_{\text{orth}} v = v$ for all $v \in \operatorname{span}(U_r)^\perp$, including the entire non-positive actor-dominant eigenspace $\bigoplus_{\mu \in \operatorname{spec}(C_\gamma)\cap (-\infty,0]}\ker(C_\gamma - \mu I_p)$).
+\end{theorem}
+
+CADENCE pairs subspace-contracted neural features $P_{\text{orth}} z$ in \texttt{DeconfoundedBridgeMotifNet} with coordinate-masked unrotated features ($\operatorname{diag}(P_{\text{orth}})_j < 0.50$ zeroed) in \texttt{XGBoost}, preserving sparse axis-aligned motif splits.
+
+\subsection{Optimization, G\"odel Gate, and Viterbi Auditing}
+We train the gated two-tower network under scalar loss $\mathcal{L}_{\text{CADENCE}} = \mathcal{L}_{\text{wCE}}(f_\theta(h), y) + 0.15\,\mathcal{L}_{\text{SupCon}}(h, y) + 0.12\,\mathcal{L}_{\text{CE}}(g_\psi(\mathcal{R}_\alpha(h)), e)$~\cite{ganin2016domain,khosla2020supervised} (where $\mathcal{R}_\alpha$ acts as forward identity $\mathcal{R}_\alpha(h)=h$ paired with a custom backward rule scaling upstream gradients by $-\alpha$), blending neural and aligned tree posteriors ($\beta=0.45$) on a stratified $80/20$ proper-training/calibration split. At test time, \texttt{SelectiveTestTimeCalibrator} aligns target logit dispersion and re-centers drift on low-entropy target-batch anchors ($H(p) \le \hat{q}_{0.65}$).
+
+\begin{proposition}[G\"odel Conformal Human Gate]
+\label{prop:godel}
+With fixed proper-training human statistics $(m_{\text{H}}, \sigma_{\text{H}}, \hat{\Sigma}_{\text{H}})$, scalar Mahalanobis score $s_{\text{H}}(x)$, augmented calibration order-statistic quantile $\hat{q}_{1-\alpha_{\text{H}}} = S_{(\lceil(n_{\text{H}}+1)(1-\alpha_{\text{H}})\rceil)}$ ($\alpha_{\text{H}}=0.015$, $S_{(n_{\text{H}}+1)} := +\infty$)~\cite{angelopoulos2023conformal}, and $g_{\text{conf}}(x) = \sigma(-3.0(s_{\text{H}}(x) - \hat{q}_{1-\alpha_{\text{H}}}))$ for finite $\hat{q}_{1-\alpha_{\text{H}}}$ ($g_{\text{conf}}(x):=1$ if $\hat{q}_{1-\alpha_{\text{H}}}=+\infty$), any human episode $X_{\text{test}}$ jointly exchangeable with $\{X_i\}_{i=1}^{n_{\text{H}}}$ conditional on the proper-training fit satisfies $\mathbb{P}(g_{\text{conf}}(X_{\text{test}}) \ge 0.5) \ge 1 - \alpha_{\text{H}}$. With $\epsilon_{\text{disc}} = \mathbb{P}(p_{\text{STTC}}(\text{H}\mid X_{\text{test}}) < 0.5)$, $p_{\text{CADENCE}}(\text{H}\mid x) = \min(p_{\text{STTC}}(\text{H}\mid x), g_{\text{conf}}(x))$ satisfies $\mathbb{P}(p_{\text{CADENCE}}(\text{H}\mid X_{\text{test}}) \ge 0.5) \ge 1 - \alpha_{\text{H}} - \epsilon_{\text{disc}}$, while strictly flagging ($p_{\text{CADENCE}}(\text{Agent}\mid x) := 1 - p_{\text{CADENCE}}(\text{H}\mid x) > 0.5$) an input $x$ if and only if $p_{\text{STTC}}(\text{H}\mid x) < 0.5$ or $s_{\text{H}}(x) > \hat{q}_{1-\alpha_{\text{H}}}$.
+\end{proposition}
+
+Open-set novelty fuses calibration-IQR-standardized Mahalanobis distance~\cite{lee2018simple} and free energy~\cite{liu2020energy} ($\nu = 0.65\tilde{d}_{\text{Mahal}} + 0.35\tilde{E}_{\text{free}}$), while \texttt{BridgeTakeoverSegmenter} (\textbf{CADENCE-CPA}) decodes EIU states $\hat{a}_{1:M} = \arg\min_{a_{1:M}} \sum_{k=1}^M w_k[-a_k\log \tilde{p}_k - (1-a_k)\log(1-\tilde{p}_k)] + \lambda_{\text{sw}}\sum_{k=2}^M\mathbb{I}[a_k \neq a_{k-1}]$ ($\tilde{p}_k = \operatorname{clip}(p_k, 10^{-6}, 1-10^{-6})$, $\lambda_{\text{sw}} = 0.72$) in $\mathcal{O}(M)$ via two-state Viterbi DP and assigns each raw event $i \in \{1,\dots,N\}$ the state $\hat{a}_k$ of its unique EIU block $b_k \le i \le e_k$.
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{Quantitative comparison across \texttt{CADENCE-Arena-2027} ($N=624$) and \texttt{FP-Agent-7.7K} ($N=7,728$).} Detectors in \texttt{Arena-2027} are trained solely on clean traces and evaluated zero-shot on unseen motor-evasion wrappers. Best in \textbf{bold}, second best \underline{underlined}.}
+\label{tab:cvpr_main}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccccccc}
+\toprule
+\multirow{2}{*}{\textbf{Method}} & \multicolumn{4}{c}{\textbf{\texttt{CADENCE-Arena-2027} Visual Stealth Regimes (BA \% $\uparrow$)}} & \multicolumn{2}{c}{\textbf{3-Fold LOTO}} & \multicolumn{2}{c}{\textbf{7-Fold LOAFO}} & \multicolumn{2}{c}{\textbf{21-Cell LOAFO$\times$LOTO}} \\
+\cmidrule(lr){2-5} \cmidrule(lr){6-7} \cmidrule(lr){8-9} \cmidrule(lr){10-11}
+ & \textbf{Vanilla} & \textbf{Delay} & \textbf{GhostBSpline} & \textbf{DarkAgent} & \textbf{BA $\uparrow$} & \textbf{ECE $\downarrow$} & \textbf{BA $\uparrow$} & \textbf{ECE $\downarrow$} & \textbf{BA $\uparrow$} & \textbf{ECE $\downarrow$} \\
+\midrule
+Legacy-CUA23 & \textbf{100.00} & 94.12 & 82.35 & 50.00 & 88.37 & 16.83 & 91.15 & 13.27 & 81.65 & 27.15 \\
+BeCAPTCHA-Seq~\cite{acien2021becaptcha} & 99.31 & 99.31 & 59.60 & 49.31 & 94.41 & 4.79 & 95.81 & 1.33 & 93.50 & 8.02 \\
+AgentLSTM~\cite{lugoloobi2026known} & \textbf{100.00} & 94.12 & \underline{89.71} & 55.88 & 79.92 & 8.65 & 98.00 & 2.31 & 80.84 & 14.00 \\
+KnownActions-XGB~\cite{lugoloobi2026known} & \textbf{100.00} & \textbf{100.00} & 72.06 & 50.00 & 95.13 & 6.00 & 99.11 & \underline{0.80} & 94.25 & 7.39 \\
+AgentShield-Kin~\cite{ali2026agentshield} & \textbf{100.00} & \textbf{100.00} & 82.35 & 50.00 & 98.77 & 8.68 & \underline{99.62} & 6.28 & 98.98 & 12.11 \\
+FP-Agent~\cite{wang2026fpagent} & \textbf{100.00} & \textbf{100.00} & 72.06 & 50.00 & \textbf{99.77} & 1.01 & \textbf{99.63} & \textbf{0.19} & 98.76 & 1.54 \\
+BBScoreV2-Traj~\cite{zhang2025bbscorev2} & \textbf{100.00} & \textbf{100.00} & 50.00 & 50.00 & \underline{99.00} & \underline{0.99} & 99.39 & 1.00 & \underline{99.02} & \underline{1.08} \\
+ToS-HyperGAT~\cite{kim2024threads} & 98.53 & 54.41 & 66.18 & \underline{61.76} & 98.11 & 2.02 & 97.47 & 2.27 & 97.65 & 2.06 \\
+\midrule
+\textbf{CADENCE (Ours)} & 97.92 & 97.92 & \textbf{97.92} & \textbf{96.45} & 98.37 & \textbf{0.78} & 99.27 & 0.90 & \textbf{99.03} & \textbf{0.63} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\section{EXPERIMENTS}
+\label{sec:experiments}
+
+\subsection{Experimental Setup}
+We evaluate CADENCE on four real benchmarks totaling \textbf{32,655 episodes} ($624 + 7,728 + 23,103 + 1,200$) under strict zero-leakage protocols: (1) \textbf{\texttt{CADENCE-Arena-2027}} ($624$ episodes: $96$ live headless-Chrome API episodes---$12$ per model across $8$ frontier 2026 models---evaluated across $4$ stealth regimes [$384$ agent-regime episodes] plus $240$ participant-disjoint human sessions); (2) \textbf{\texttt{FP-Agent-7.7K}}~\cite{wang2026fpagent} ($7,728$ sessions from $47$ IRB-approved humans and $7$ CUA families across \emph{Flight-booking}, \emph{Forums}, and \emph{Shopping}), where \emph{every} split (3-fold \texttt{LOTO}, 7-fold unseen-family \texttt{LOAFO} training on 6 families and testing zero-shot on the held-out 7th, 21-cell joint \texttt{LOAFO$\times$LOTO} holding out both target family and target task, and the 10-row ablation) enforces strict \texttt{participant\_id}-disjoint human partitioning with zero subject overlap; (3) \textbf{\texttt{KnownActions-14LLM}}~\cite{lugoloobi2026known} ($23,103$ episodes across $14$ VLM/LLM agents over \texttt{2WikiMultiHopQA}~\cite{ho2020constructing}, \texttt{FRAMES}~\cite{krishna2024fact} [$10,963$ episodes], \texttt{WebShop}~\cite{yao2022webshop}, \texttt{DeepShop}, and \texttt{WebGames}), training strictly on source-task/site traces and testing zero-shot on target-task/site traces; and (4) \textbf{\texttt{CADENCE-CoExec}} ($1,200$ participant-disjoint collaborative takeover sessions). Metrics include BA, Macro-F1, AUROC, ECE~\cite{guo2017calibration}, held-out-family open-set AUROC-OS (scoring $\nu(\tau)$ of the unseen 7th family against the 6 seen training families), analytical OSCR~\cite{dhamija2018reducing}, Temporal IoU, Frame Accuracy, Switch MAE, and Switch F1@5.
+
+\subsection{Main Quantitative Comparisons}
+\textbf{Stealth Motor Evasion and Compound Zero-Shot Shift.} To evaluate CADENCE's capability to defeat visual-motor mimicry and generalize across unseen CUA families and interfaces, Table~\ref{tab:cvpr_main} reports results on \texttt{CADENCE-Arena-2027} and \texttt{FP-Agent-7.7K}. While clean-trained baselines reach $98\%$--$100\%$ on \emph{Vanilla} and clean \texttt{FP-Agent-7.7K} splits, \texttt{GhostCursor} degrades \texttt{FP-Agent} to $72.06\%$ BA and \texttt{DarkAgent/Behavium} collapses \texttt{FP-Agent}, \texttt{KnownActions-XGB}, \texttt{AgentShield-Kin}, and \texttt{BBScoreV2-Traj} to $50.00\%$ chance BA (\texttt{BeCAPTCHA-Seq} $49.31\%$, \texttt{AgentLSTM} $55.88\%$, \texttt{ToS-HyperGAT} $61.76\%$). CADENCE's $\alpha_{\text{H}}=0.015$ conformal gate trades $2.08\%$ on \emph{Vanilla} ($97.92\%$) to achieve \textbf{97.92\%} BA on \texttt{GhostCursor} and \textbf{96.45\%} BA on \texttt{DarkAgent} (\textbf{+34.69 points} over \texttt{ToS-HyperGAT} and +46.45 over static CUA detectors under \texttt{DarkAgent}). Across the 21-cell unseen-family $\times$ unseen-task grid, CADENCE ranks first in BA (\textbf{99.03\%}), AUROC (\textbf{100.00\%}), and ECE (\textbf{0.63\%}), and achieves the lowest LOTO ECE (\textbf{0.78\%}) and 8-way in-domain ECE (\textbf{0.21\%}, $99.61\%$ F1). This gain is directly attributed to PC-MBB's multiscale bridge discrepancy $\Delta_{\text{ms}}$ and Proposition~\ref{prop:godel}'s G\"odel conformal human manifold gate.
+
+\textbf{14-Agent Cross-Task/Site Attribution and Takeover Localization.} To evaluate fine-grained VLM/LLM attribution and sub-episode handoff localization, Table~\ref{tab:cvpr_transfer} summarizes \texttt{KnownActions-14LLM} and \texttt{CADENCE-CoExec}. CADENCE leads on \texttt{WebShop} (\textbf{80.47\%} F1, $2.61\%$ ECE), improves zero-shot \texttt{2WikiMultiHopQA$\to$FRAMES} ($10,963$ episodes) to \textbf{53.95\%} F1 (\textbf{+11.25 points} over \texttt{FP-Agent}'s $42.70\%$ and \textbf{+12.70 points} over \texttt{KnownActions-XGB}'s $41.25\%$), leads on \texttt{WebShop$\to$DeepShop} (\textbf{57.81\%}) and cross-site \texttt{Wikipedia$\to$Amazon} (\textbf{30.58\%}), and sustains \textbf{62.37\%} F1 under $500$\,ms timing jitter (\textbf{+17.00 points}). On \texttt{CADENCE-CoExec}, \texttt{CADENCE-CPA (Full)} reaches \textbf{85.31\%} IoU and \textbf{78.91\%} Switch F1@5 (+24.79 IoU and +38.11 F1@5 over \texttt{Sliding-KnownActions}).
+
+\begin{table}[t]
+\centering
+\caption{\textbf{14-VLM/LLM attribution (\texttt{KnownActions}, F1 \%)} and \textbf{sub-episode takeover (\texttt{CADENCE-CoExec})}.}
+\label{tab:cvpr_transfer}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+\textbf{14-Agent Attribution} & \textbf{WebShop} & \textbf{2Wiki$\to$FR} & \textbf{Wiki$\to$Amz} & \textbf{Jitter 0.5s} \\
+\midrule
+Legacy-CUA23 / AgentLSTM & 56.95 / 53.34 & 35.05 / 29.57 & 22.13 / 20.46 & -- / 37.50 \\
+ToS-HyperGAT~\cite{kim2024threads} & 51.83 & 33.01 & 12.26 & 39.68 \\
+KnownActions-XGB~\cite{lugoloobi2026known} & 78.97 & 41.25 & 29.17 & \underline{45.37} \\
+FP-Agent~\cite{wang2026fpagent} & \underline{79.85} & \underline{42.70} & \underline{29.27} & -- \\
+\textbf{CADENCE (Ours)} & \textbf{80.47} & \textbf{53.95} & \textbf{30.58} & \textbf{62.37} \\
+\midrule
+\textbf{Takeover Auditor} & \textbf{IoU $\uparrow$} & \textbf{FrameAcc $\uparrow$} & \textbf{MAE $\downarrow$} & \textbf{F1@5 $\uparrow$} \\
+\midrule
+Sliding-FPAgent / Heuristic & 24.93 / 30.03 & 49.87 / 51.85 & 38.73 / 30.70 & 0.00 / 10.24 \\
+Sliding-KnownActions & 60.52 & 75.41 & 12.81 & 40.80 \\
+CADENCE-CPA (w/o Viterbi) & \underline{84.95} & \underline{91.31} & \textbf{5.20} & \underline{76.16} \\
+\textbf{CADENCE-CPA (Full)} & \textbf{85.31} & \textbf{91.55} & \underline{5.66} & \textbf{78.91} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.95\textwidth]{../shared_figures/fig2_evasion_and_transfer.pdf}
+    \caption{\textbf{Live 2026 CUA evasion and 14-agent transfer attribution.} (a) Balanced accuracy across four stealth regimes in \texttt{CADENCE-Arena-2027}. (b) 14-way Macro-F1 across in-domain, cross-task, and cross-site protocols on \texttt{KnownActions-14LLM}.}
+    \label{fig:cvpr_evasion}
+\end{figure*}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.95\textwidth]{../shared_figures/fig6_coexec_and_scaling.pdf}
+    \caption{\textbf{Qualitative sub-episode takeover localization and Theorem~\ref{thm:bridge} linear-time scaling.} (a) Multi-turn human$\leftrightarrow$agent session showing Dual-Bridge posterior $P(\text{Agent})$ and Viterbi handoff boundaries aligned with ground-truth control intervals. (b) Empirical runtime scaling showing a $323.99\times$ speedup ($0.548$\,ms vs.\ $177.48$\,ms) at $T=1024, d=8$ with $<10^{-14}$ numerical error.}
+    \label{fig:cvpr_coexec}
+\end{figure*}
+
+\subsection{Ablation Study}
+Table~\ref{tab:cvpr_ablation} isolates each component across LOTO (evaluated on a fixed $30\%$ participant-disjoint human holdout across all variants for controlled comparison) and cross-task/site benchmarks (full 10-row suite in Supplementary Section~\ref{supp:ablations}). Removing \textbf{PC-MBB} slashes cross-task F1 by $-19.50$ points ($33.92\%$) and inflates LOTO ECE $9.3\times$ ($2.23\%$). Removing \textbf{RC-IMH} drops cross-site F1 by $-2.00$ points, while replacing anisotropic $\Sigma$ with isotropic $\sigma^2 I$ drops cross-site F1 by $-2.84$ points (to $24.83\%$). Removing \textbf{OCTD} or \textbf{STTC} reduces cross-site F1 to $24.94\%$ and $24.20\%$, and dual-geometry fusion ($27.67\%$) outperforms neural-only ($21.83\%$) and tree-only ($26.28\%$) branches.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Ablation study} on \texttt{FP-Agent} LOTO and \texttt{KnownActions} cross-task/cross-site Macro-F1 (\%).}
+\label{tab:cvpr_ablation}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Ablation} & \textbf{LOTO BA$\uparrow$} & \textbf{LOTO ECE$\downarrow$} & \textbf{X-Task F1$\uparrow$} & \textbf{X-Site F1$\uparrow$} \\
+\midrule
+\textbf{CADENCE (Full)} & \textbf{99.20} & \textbf{0.24} & \textbf{53.42} & \textbf{27.67} \\
+w/o PC-MBB & 97.53 & 2.23 & 33.92 & 13.76 \\
+w/o RC-IMH & 98.86 & 0.31 & 52.09 & 25.67 \\
+w/o OCTD & \textbf{99.20} & 0.84 & \textbf{53.42} & 24.94 \\
+w/o STTC & \textbf{99.20} & 0.31 & 52.58 & 24.20 \\
+Isotropic $\sigma^2 I$ & \textbf{99.20} & 0.74 & 53.19 & 24.83 \\
+Single-Triads Only & \textbf{99.20} & 0.79 & 53.07 & 26.41 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{../shared_figures/fig3_deconfounding_tsne.pdf}
+    \caption{\textbf{OCTD interface-deconfounding t-SNE audit} on \texttt{FP-Agent-7.7K} ($-92.13\%$ kernel RBF-HSIC).}
+    \label{fig:cvpr_tsne}
+\end{figure}
+
+\subsection{Deep-Dive Analysis and Qualitative Forensics}
+\textbf{Deconfounding, Streaming, Open-Set, and Scaling.} Figures~\ref{fig:cvpr_evasion} and \ref{fig:cvpr_tsne} confirm how OCTD dissolves interface-specific feature islands ($0.0176\to 0.0014$ RBF-HSIC, $-92.13\%$) while preserving cross-regime stealth detection. Under zero-retraining streaming prefixes, CADENCE leads across early $10\%$--$50\%$ windows ($33.28\%$ vs.\ $28.92\%$ at $20\%$ prefix; $54.24\%$ at $50\%$). Held-out-family open-set detection reaches \textbf{97.93\%} mean AUROC-OS across all 7 unseen CUA families ($99.73\%$ on \texttt{ChatGPT Agent}, $99.69\%$ on \texttt{Skyvern}). Across balanced $400$-episode per-model samples of all 14 VLM/LLM backbones, RC-IMH reveals a \textbf{34.94\% mean corpus role-trigram entropy collapse} ($H_{\text{role}} \in [0.4537, 0.5360]$, mean $0.4987$ vs.\ $0.7666$ in human reference sessions). At $T=1024, d=8$ (Figure~\ref{fig:cvpr_coexec}b), Theorem~\ref{thm:bridge} achieves a \textbf{$323.99\times$ speedup} ($0.548$\,ms vs.\ $177.48$\,ms).
+
+\textbf{Qualitative Takeover Localization.} Figure~\ref{fig:cvpr_coexec}(a) visualizes a multi-turn session where an agent assumes control at $t=3.3$\,s and returns control to the human at $t=20.1$\,s: Dual-Bridge posteriors rise sharply from $0.17$ to $0.94$ upon VLM perception stalls and drop cleanly when human corrective glides resume, localizing both transitions within milliseconds. Boundary conditions arise on server-only logs lacking continuous pointer coordinates (\texttt{Amazon$\to$Wikipedia}, $25.73\%$ F1; Supplementary Section~\ref{supp:limits}).
+
+\section{CONCLUSION}
+\label{sec:conclusion}
+We presented CADENCE, a unified neuromotor-bridge, recursive-hypergraph, and deconfounded forensic framework for visual computer-use agents. By pairing exact $\mathcal{O}(Td^2)$ irregular-time anisotropic Brownian bridges (PC-MBB) and Levi-lifted cognitive-action motifs (RC-IMH) with contrast interface-null contraction (OCTD) and G\"odel split-conformal calibration/Viterbi auditing (STTC-CPA), CADENCE overcomes coordinated spline mimicry and cross-interface shortcut learning. Experiments on 32,655 real episodes establish state-of-the-art accuracy against \texttt{DarkAgent} mimicry (96.45\% BA, +34.69 over \texttt{ToS-HyperGAT}, the strongest baseline under \texttt{DarkAgent}), 21-cell unseen-family $\times$ unseen-task shift (99.03\% BA, 0.63\% ECE), 14-agent cross-task attribution (53.95\% F1, +11.25 over \texttt{FP-Agent}, +12.70 over \texttt{KnownActions-XGB}), and sub-episode takeover localization (85.31\% IoU), while uncovering a 34.94\% mean corpus role-trigram entropy collapse across 14 frontier models. Performance is bounded on coarse server-side logs lacking continuous pointer trajectories and under extreme $>2.5$\,s per-action delays. Future work will extend CADENCE to multi-monitor OS desktop environments and continuous conformal martingale monitoring.
+
+\section*{LLM Usage Statement}
+Frontier multimodal and language models are studied strictly as \emph{evaluated CUA subjects} in the \texttt{CADENCE-Arena-2027} and \texttt{KnownActions-14LLM} benchmarks to generate interaction telemetry for forensic evaluation. The CADENCE auditor itself relies exclusively on closed-form stochastic bridge operators, hypergraph motif extraction, gradient-boosted trees, and compact two-tower neural encoders with zero LLM calls during training or inference. Minor grammatical polishing and automated verification checks were reviewed and validated line-by-line by the authors, who take full responsibility for all mathematical derivations, code, and empirical claims.
+
+{
+    \small
+    \bibliographystyle{ieeenat_fullname}
+    \bibliography{references}
+}
+
+\clearpage
+\appendix
+
+\section{Complete Mathematical Proofs}
+\label{supp:proofs}
+
+\paragraph{Proof of Theorem~\ref{thm:bridge}.}
+Let $T \ge 2$ and let $W(u) \in \mathbb{R}^d$ be an anisotropic Wiener process on $u \in [0, 1]$ with $W(0)=\mathbf{0}$ and independent increments $\Delta W_k = W(u_k) - W(u_{k-1}) \sim \mathcal{N}(\mathbf{0}, \Delta u_k \Sigma)$ for $0 = u_0 < u_1 < \dots < u_T = 1$ ($\Delta u_k > 0$, $\sum_{k=1}^T \Delta u_k = 1$, $\Sigma \in \mathbb{S}_{++}^d$). Since $B(u) = W(u) - u W(1)$ is Gaussian and uncorrelated with $W(1)$, $(W(u)\mid W(1)=\mathbf{0})$ matches $z_k = s_k - (1-u_k)s_0 - u_k s_T$ ($z_0 = z_T = \mathbf{0}$). Because the square $Td$-dimensional transformation $(W(u_1),\dots,W(u_{T-1}), W(1)) \leftrightarrow (\Delta W_1,\dots,\Delta W_T)$ is block unitriangular with Jacobian determinant $+1$, dividing the unconditional Gaussian increment density at $z_T=\mathbf{0}$ by the marginal endpoint density $p(W(1)=\mathbf{0}) = (2\pi)^{-d/2}|\Sigma|^{-1/2}$ yields the log-density in Theorem~\ref{thm:bridge}, costing $\mathcal{O}(Td^2)$ given precomputed $\Sigma^{-1}$ ($\mathcal{O}(T)$ for fixed $d=8$; $\mathcal{O}(Td)$ for diagonal $\Sigma$). Expanding $\sum_{k=1}^T \Delta u_k^{-1}(z_k - z_{k-1})^\top \Sigma^{-1}(z_k - z_{k-1})$ with $z_0=z_T=\mathbf{0}$ across all $Z_{\text{in}}$ identifies diagonal entries $\Delta u_i^{-1}+\Delta u_{i+1}^{-1}$ and off-diagonal entries $-\Delta u_{i+1}^{-1}$ of $\Omega_u^{-1}$, and matching the matrix-normal normalizing constant gives $\det(\Omega_u)=\prod_{k=1}^T \Delta u_k$. Across $N_{\text{ref}}$ independent reference trajectories with $\nu = \sum_r(T_r - 1) > 0$ and $Q = \sum_{r,k}\Delta u_k^{(r)-1}\Delta z_k^{(r)}\Delta z_k^{(r)\top}$, strict concavity of $\frac{\nu}{2}\log\det K - \frac{1}{2}\operatorname{tr}(KQ)$ over $K=\Sigma^{-1}\succ 0$ when $Q \succ 0$ yields the unique MLE $\hat{\Sigma}_{\text{MLE}} = \nu^{-1}Q$; for $Q \succeq 0$ with $\operatorname{tr}(Q)>0$ and $\gamma \in (0,1]$, $\lambda_{\min}(\hat{\Sigma}_\gamma) \ge \gamma\frac{\operatorname{tr}(\nu^{-1}Q)}{d} > 0$. \qed
+
+\paragraph{Proof of Theorem~\ref{thm:octd} and Proposition~\ref{prop:godel}.}
+Since $W_E, W_A > 0$ and $n_{a,e} \ge 0$, $S_{E\mid A}, S_{A\mid E} \succeq 0$ are real symmetric, so $C_\gamma = S_{E\mid A} - \gamma S_{A\mid E}$ admits an orthonormal eigenbasis $\{u_j\}_{j=1}^p$. Setting $a_j = \lambda_{\text{orth}}\frac{\mu_j}{\mu_j+\tau_0} \in [0, 1)$ for $1 \le j \le r$ ($\mu_j > 10^{-4}, \tau_0 > 0$), $P_{\text{orth}} u_j = (1 - a_j)u_j$ shrinks $u_j^\top(P_{\text{orth}} S_{E\mid A} P_{\text{orth}})u_j$ by $(1 - a_j)^2$, whereas every $v \in \operatorname{span}(U_r)^\perp$ satisfies $u_j^\top v = 0$ ($\forall j \le r$) and $P_{\text{orth}} v = v$; by spectral orthogonality of distinct eigenvalues of $C_\gamma$, $\bigoplus_{\mu \in \operatorname{spec}(C_\gamma)\cap (-\infty,0]}\ker(C_\gamma - \mu I_p) \subseteq \operatorname{span}(U_r)^\perp$ is fixed elementwise. For Proposition~\ref{prop:godel}, conditional on the fixed proper-training fit $(m_{\text{H}}, \sigma_{\text{H}}, \hat{\Sigma}_{\text{H}})$, joint exchangeability of $(X_1,\dots,X_{n_{\text{H}}}, X_{\text{test}})$ implies exchangeability of $(S_1,\dots,S_{n_{\text{H}}}, S_{\text{test}})$. With augmented order statistics $S_{(1)} \le \dots \le S_{(n_{\text{H}})} \le S_{(n_{\text{H}}+1)} := +\infty$ and $k = \lceil(n_{\text{H}}+1)(1-\alpha_{\text{H}})\rceil \in \{1,\dots,n_{\text{H}}+1\}$, split-conformal rank symmetry~\cite{angelopoulos2023conformal} ensures $\mathbb{P}(S_{\text{test}} \le \hat{q}_{1-\alpha_{\text{H}}}) \ge 1 - \alpha_{\text{H}}$ (trivially $1$ when $k=n_{\text{H}}+1$). Since $g_{\text{conf}}(x) \ge 0.5 \iff s_{\text{H}}(x) \le \hat{q}_{1-\alpha_{\text{H}}}$ (including $\hat{q}_{1-\alpha_{\text{H}}}=+\infty$ where $g_{\text{conf}}:=1$), $\mathbb{P}(g_{\text{conf}}(X_{\text{test}}) \ge 0.5) \ge 1 - \alpha_{\text{H}}$, and Boole's union bound over $\{p_{\text{STTC}}(\text{H}\mid X_{\text{test}}) < 0.5\} \cup \{g_{\text{conf}}(X_{\text{test}}) < 0.5\}$ gives $\mathbb{P}(p_{\text{CADENCE}}(\text{H}\mid X_{\text{test}}) \ge 0.5) \ge 1 - \alpha_{\text{H}} - \epsilon_{\text{disc}}$. Finally, $g_{\text{conf}}(x) < 0.5 \iff s_{\text{H}}(x) > \hat{q}_{1-\alpha_{\text{H}}}$ (both false when $\hat{q}_{1-\alpha_{\text{H}}}=+\infty$), so $p_{\text{CADENCE}}(\text{Agent}\mid x) := 1 - \min(p_{\text{STTC}}(\text{H}\mid x), g_{\text{conf}}(x)) > 0.5$ holds if and only if $p_{\text{STTC}}(\text{H}\mid x) < 0.5$ or $s_{\text{H}}(x) > \hat{q}_{1-\alpha_{\text{H}}}$. \qed
+
+\section{Supplementary Ablations, Plots, and Boundary Conditions}
+\label{supp:ablations}
+\label{supp:limits}
+
+Table~\ref{tab:supp_ablation} reports the complete 10-row ablation suite. Figures~\ref{fig:supp_homog}--\ref{fig:supp_sens} provide the 14-model homogenization spectrum, streaming/delay/open-set curves, and hyperparameter sensitivity sweeps. On coarse server-side Playwright logs lacking 60\,Hz pointer strokes (\texttt{Amazon$\to$Wikipedia}), discrete jump-only coordinates limit PC-MBB motor observability ($25.73\%$ F1 vs.\ $30.58\%$ on \texttt{Wikipedia$\to$Amazon}); similarly, extreme $5$\,s per-action delays shift continuous tempo medians ($13.07\%$ F1), motivating pure \texttt{RC-IMH} structural fallback under extreme latency anomalies.
+
+\begin{table*}[htbp]
+\centering
+\caption{\textbf{Complete 10-row ablation suite} across \texttt{FP-Agent-7.7K} LOTO and \texttt{KnownActions-14LLM} cross-task and cross-site transfer.}
+\label{tab:supp_ablation}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Ablation Variant} & \textbf{FP-LOTO BA $\uparrow$} & \textbf{FP-LOTO AUROC $\uparrow$} & \textbf{FP-LOTO ECE $\downarrow$} & \textbf{KA X-Task F1 $\uparrow$} & \textbf{KA X-Site F1 $\uparrow$} \\
+\midrule
+\textbf{CADENCE (Full Architecture)} & \textbf{99.20} & \textbf{100.00} & \textbf{0.24} & \textbf{53.42} & \underline{27.67} \\
+w/o PC-MBB (Motif Only) & 97.53 & 99.71 & 2.23 & 33.92 & 13.76 \\
+w/o RC-IMH (Bridge Only) & 98.86 & 99.99 & 0.31 & 52.09 & 25.67 \\
+w/o OCTD (No Interface Deconfounding) & \textbf{99.20} & \textbf{100.00} & 0.84 & \textbf{53.42} & 24.94 \\
+w/o STTC (No Test-Time Calibration) & \textbf{99.20} & \textbf{100.00} & 0.31 & 52.58 & 24.20 \\
+Uniform-Grid Bridge ($u_k = k/T$) & \textbf{99.20} & \textbf{100.00} & 0.27 & 52.83 & \textbf{28.48} \\
+Isotropic Bridge ($\Sigma = \sigma^2 I_d$) & \textbf{99.20} & \textbf{100.00} & 0.74 & 53.19 & 24.83 \\
+Single-Triad Motifs Only (No Clause Hyperedges) & \textbf{99.20} & \textbf{100.00} & 0.79 & 53.07 & 26.41 \\
+Neural GRL-SupCon Tower Only ($\beta = 1.0$) & 99.18 & 99.99 & \underline{0.25} & 51.17 & 21.83 \\
+Coordinate-Deconfounded Tree Only ($\beta = 0.0$) & 98.83 & 99.99 & \underline{0.25} & 52.72 & 26.28 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\begin{figure*}[htbp]
+    \centering
+    \includegraphics[width=0.92\textwidth]{../shared_figures/fig4_homogenization_spectrum.pdf}
+    \caption{\textbf{Behavioral homogenization spectrum across 14 frontier VLM/LLM agents ($400$ balanced episodes/model) vs.\ human reference sessions.}}
+    \label{fig:supp_homog}
+\end{figure*}
+
+\begin{figure*}[htbp]
+    \centering
+    \includegraphics[width=0.92\textwidth]{../shared_figures/fig5_streaming_delay_openset.pdf}
+    \caption{\textbf{Streaming prefix attribution, timing-delay resilience, and zero-shot unseen-family open-set AUROC-OS.}}
+    \label{fig:supp_stream}
+\end{figure*}
+
+\begin{figure*}[htbp]
+    \centering
+    \includegraphics[width=0.92\textwidth]{../shared_figures/fig7_ablation_sensitivity.pdf}
+    \caption{\textbf{Hyperparameter sensitivity on cross-site 14-LLM attribution (\texttt{Wiki$\to$Amazon}, plotted on unit $[0,1]$ scale; 14-class chance $= 0.071$)} across $d_{\text{lat}}$, OCTD strength $\lambda_{\text{orth}}$ ($24.94\%\to 28.66\%$ F1), and neural-tree weight $\beta$.}
+    \label{fig:supp_sens}
+\end{figure*}
+
+\end{document}

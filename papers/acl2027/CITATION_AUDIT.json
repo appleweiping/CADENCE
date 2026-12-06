@@ -1,0 +1,20 @@
+{
+  "audit_skill": "citation-audit",
+  "verdict": "PASS",
+  "reason_code": "ALL_CITATIONS_VERIFIED",
+  "summary": "All 58 citation-key occurrences resolve to 29 bibliography entries, and every entry is cited. All 29 entries match the supplied offline evidence digest on title, ordered authors, and publication year, with zero unsupported references. The CVPR-only URL restriction does not apply to this ACL submission.",
+  "audited_input_hashes": {
+    "main.tex": "sha256:b35ca32d2f2293c1e68361dea1a2ce1e49acceb95cbdae2e6e5a2419be9010db",
+    "references.bib": "sha256:75201d809971c1854474e283a897fdbd22c3cdeea1ed7f969d0035b5e6e504ce"
+  },
+  "trace_path": ".aris/traces/citation-audit.jsonl",
+  "thread_id": "acl2027-citation-audit-resp_01d484c17810ee71016b15b432b7d487d295307fb7118cece8",
+  "executor_model": "gemini-3.1-pro",
+  "executor_family": "google",
+  "reviewer_model": "gpt-6.2-astra",
+  "reviewer_family": "openai",
+  "review_independence": "cross-family",
+  "acceptance_status": "accepted",
+  "reviewer_reasoning": "high",
+  "generated_at": "2026-12-06T19:15:17Z"
+}

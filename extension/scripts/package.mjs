@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// `npm run package`: build dist/computer-use-agent-recorder-<version>.zip with
+// `npm run package`: build dist/cadence-trace-recorder-<version>.zip with
 // tools/package_extension.py, which needs only the Python standard library.
 //
 // A bare `python` command exists inside an activated virtual environment, on
