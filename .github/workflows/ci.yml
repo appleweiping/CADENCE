@@ -109,8 +109,8 @@ jobs:
         run: |
           uv venv --python 3.12 "${RUNNER_TEMP}/venv"
           echo "${RUNNER_TEMP}/venv/bin" >> "${GITHUB_PATH}"
-          uv pip install --python "${RUNNER_TEMP}/venv/bin/python" --index-url https://download.pytorch.org/whl/cpu "torch>=2.3"
-          uv pip install --python "${RUNNER_TEMP}/venv/bin/python" -e . "mypy>=1.13" "pytest>=8.3" "pyyaml>=6.0"
+          uv pip install --python "${RUNNER_TEMP}/venv/bin/python" --index-url https://download.pytorch.org/whl/cpu --no-deps "torch>=2.3"
+          uv pip install --python "${RUNNER_TEMP}/venv/bin/python" --upgrade -e . "mypy>=1.13" "pytest>=8.3" "pyyaml>=6.0" "httpx2>=2.0"
 
       - name: mypy --strict (src/cadence)
         run: mypy
@@ -146,8 +146,8 @@ jobs:
         run: |
           uv venv --python "${{ matrix.python }}" "${RUNNER_TEMP}/venv"
           echo "${RUNNER_TEMP}/venv/bin" >> "${GITHUB_PATH}"
-          uv pip install --python "${RUNNER_TEMP}/venv/bin/python" --index-url https://download.pytorch.org/whl/cpu "torch>=2.3"
-          uv pip install --python "${RUNNER_TEMP}/venv/bin/python" -e . "pytest>=8.3" "hypothesis>=6.120" "coverage[toml]>=7.6" "pyyaml>=6.0"
+          uv pip install --python "${RUNNER_TEMP}/venv/bin/python" --index-url https://download.pytorch.org/whl/cpu --no-deps "torch>=2.3"
+          uv pip install --python "${RUNNER_TEMP}/venv/bin/python" --upgrade -e . "pytest>=8.3" "hypothesis>=6.120" "coverage[toml]>=7.6" "pyyaml>=6.0" "httpx2>=2.0"
 
       - name: pytest
         if: env.COVERAGE_RUN != 'true'

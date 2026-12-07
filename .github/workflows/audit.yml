@@ -57,8 +57,8 @@ jobs:
         run: |
           uv venv --python 3.12 "${RUNNER_TEMP}/venv"
           echo "${RUNNER_TEMP}/venv/bin" >> "${GITHUB_PATH}"
-          uv pip install --python "${RUNNER_TEMP}/venv/bin/python" --index-url https://download.pytorch.org/whl/cpu "torch>=2.3"
-          uv pip install --python "${RUNNER_TEMP}/venv/bin/python" -e . "pip-audit>=2.7"
+          uv pip install --python "${RUNNER_TEMP}/venv/bin/python" --index-url https://download.pytorch.org/whl/cpu --no-deps "torch>=2.3"
+          uv pip install --python "${RUNNER_TEMP}/venv/bin/python" --upgrade -e . "pip-audit>=2.7"
 
       - name: Audit installed environment
         run: pip-audit --progress-spinner off
