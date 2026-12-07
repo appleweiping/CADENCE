@@ -45,7 +45,10 @@ jobs:
           cache-suffix: ${{ github.job }}
 
       - name: Install lint tools
-        run: uv pip install --system ruff==0.17.0
+        run: |
+          uv venv --python 3.12 "${RUNNER_TEMP}/venv"
+          echo "${RUNNER_TEMP}/venv/bin" >> "${GITHUB_PATH}"
+          uv pip install --python "${RUNNER_TEMP}/venv/bin/python" ruff==0.17.0
 
       - name: ruff check
         run: ruff check --output-format=github .
@@ -103,7 +106,11 @@ jobs:
           cache-suffix: ${{ github.job }}
 
       - name: Install CADENCE and mypy
-        run: uv pip install --system -e . "mypy>=1.13" "pytest>=8.3" "pyyaml>=6.0"
+        run: |
+          uv venv --python 3.12 "${RUNNER_TEMP}/venv"
+          echo "${RUNNER_TEMP}/venv/bin" >> "${GITHUB_PATH}"
+          uv pip install --python "${RUNNER_TEMP}/venv/bin/python" --index-url https://download.pytorch.org/whl/cpu "torch>=2.3"
+          uv pip install --python "${RUNNER_TEMP}/venv/bin/python" -e . "mypy>=1.13" "pytest>=8.3" "pyyaml>=6.0"
 
       - name: mypy --strict (src/cadence)
         run: mypy
@@ -136,7 +143,11 @@ jobs:
           cache-suffix: ${{ github.job }}
 
       - name: Install CADENCE and test tools
-        run: uv pip install --system -e . "pytest>=8.3" "hypothesis>=6.120" "coverage[toml]>=7.6" "pyyaml>=6.0"
+        run: |
+          uv venv --python "${{ matrix.python }}" "${RUNNER_TEMP}/venv"
+          echo "${RUNNER_TEMP}/venv/bin" >> "${GITHUB_PATH}"
+          uv pip install --python "${RUNNER_TEMP}/venv/bin/python" --index-url https://download.pytorch.org/whl/cpu "torch>=2.3"
+          uv pip install --python "${RUNNER_TEMP}/venv/bin/python" -e . "pytest>=8.3" "hypothesis>=6.120" "coverage[toml]>=7.6" "pyyaml>=6.0"
 
       - name: pytest
         if: env.COVERAGE_RUN != 'true'
@@ -227,7 +238,11 @@ jobs:
           cache-suffix: ${{ github.job }}
 
       - name: Install CADENCE
-        run: uv pip install --system -e .
+        run: |
+          uv venv --python 3.12 "${RUNNER_TEMP}/venv"
+          echo "${RUNNER_TEMP}/venv/bin" >> "${GITHUB_PATH}"
+          uv pip install --python "${RUNNER_TEMP}/venv/bin/python" --index-url https://download.pytorch.org/whl/cpu "torch>=2.3"
+          uv pip install --python "${RUNNER_TEMP}/venv/bin/python" -e .
 
       - name: README links, commands, and hygiene
         run: python3 tools/ci/check_readme.py
@@ -258,7 +273,10 @@ jobs:
           cache-dependency-path: extension/package-lock.json
 
       - name: Install build tooling
-        run: uv pip install --system "build>=1.2" "twine>=6.1"
+        run: |
+          uv venv --python 3.12 "${RUNNER_TEMP}/venv"
+          echo "${RUNNER_TEMP}/venv/bin" >> "${GITHUB_PATH}"
+          uv pip install --python "${RUNNER_TEMP}/venv/bin/python" "build>=1.2" "twine>=6.1"
 
       - name: One version everywhere
         run: python3 tools/ci/check_versions.py
