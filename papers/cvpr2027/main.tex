@@ -8,6 +8,8 @@
 
 \definecolor{cvprblue}{rgb}{0.21,0.49,0.74}
 \usepackage[pagebackref,breaklinks,colorlinks,allcolors=cvprblue]{hyperref}
+\usepackage{xr}
+\externaldocument{supplement}
 
 \def\paperID{4729}
 \def\confName{CVPR}
@@ -295,67 +297,5 @@ Frontier multimodal and language models are studied strictly as \emph{evaluated 
     \bibliographystyle{ieeenat_fullname}
     \bibliography{references}
 }
-
-\clearpage
-\appendix
-
-\section{Complete Mathematical Proofs}
-\label{supp:proofs}
-
-\paragraph{Proof of Theorem~\ref{thm:bridge}.}
-Let $T \ge 2$ and let $W(u) \in \mathbb{R}^d$ be an anisotropic Wiener process on $u \in [0, 1]$ with $W(0)=\mathbf{0}$ and independent increments $\Delta W_k = W(u_k) - W(u_{k-1}) \sim \mathcal{N}(\mathbf{0}, \Delta u_k \Sigma)$ for $0 = u_0 < u_1 < \dots < u_T = 1$ ($\Delta u_k > 0$, $\sum_{k=1}^T \Delta u_k = 1$, $\Sigma \in \mathbb{S}_{++}^d$). Since $B(u) = W(u) - u W(1)$ is Gaussian and uncorrelated with $W(1)$, $(W(u)\mid W(1)=\mathbf{0})$ matches $z_k = s_k - (1-u_k)s_0 - u_k s_T$ ($z_0 = z_T = \mathbf{0}$). Because the square $Td$-dimensional bijection $(W(u_1),\dots,W(u_{T-1}), W(1)) \leftrightarrow (\Delta W_1,\dots,\Delta W_T)$ is block unitriangular with Jacobian determinant $+1$, dividing the unconditional Gaussian increment density at $z_T=\mathbf{0}$ by the marginal endpoint density $p(W(1)=\mathbf{0}) = (2\pi)^{-d/2}|\Sigma|^{-1/2}$ yields Equation~\eqref{eq:bridge_cvpr}, costing $\mathcal{O}(Td^2)$ given precomputed $\Sigma^{-1}$ ($\mathcal{O}(T)$ for fixed $d$; $\mathcal{O}(Td)$ for diagonal $\Sigma$). Expanding $\sum_{k=1}^T \Delta u_k^{-1}(z_k - z_{k-1})^\top \Sigma^{-1}(z_k - z_{k-1})$ with $z_0=z_T=\mathbf{0}$ across all $Z_{\text{in}}$ identifies diagonal entries $\Delta u_i^{-1}+\Delta u_{i+1}^{-1}$ and off-diagonal entries $-\Delta u_{i+1}^{-1}$ of $\Omega_u^{-1}$, and matching normalizing constants gives $\det(\Omega_u)=\prod_{k=1}^T \Delta u_k$. Across $N_{\text{ref}}$ reference trajectories with $\nu = \sum_r(T_r - 1) > 0$ and $Q = \sum_{r,k}(\Delta u_k^{(r)})^{-1}\Delta z_k^{(r)}\Delta z_k^{(r)\top}$, strict concavity of $\frac{\nu}{2}\log\det K - \frac{1}{2}\operatorname{tr}(KQ)$ over $K=\Sigma^{-1}\succ 0$ when $Q \succ 0$ yields the unique MLE $\hat{\Sigma}_{\text{MLE}} = \nu^{-1}Q$; for $Q \succeq 0$ with $\operatorname{tr}(Q)>0$ and $\gamma_s \in (0,1]$, $\lambda_{\min}(\hat{\Sigma}_{\gamma_s}) \ge \gamma_s\frac{\operatorname{tr}(\nu^{-1}Q)}{d} > 0$ guarantees positive definiteness. \qed
-
-\paragraph{Proof of Theorem~\ref{thm:octd} and Proposition~\ref{prop:godel}.}
-Since $W_E, W_A > 0$ and $n_{a,e} \ge 0$, $S_{E\mid A}, S_{A\mid E} \succeq 0$ in Equation~\eqref{eq:scatters_cvpr} are real symmetric, so $C_\gamma = S_{E\mid A} - \gamma S_{A\mid E}$ admits an orthonormal eigenbasis $\{u_j\}_{j=1}^p$. Setting $a_j = \lambda_{\text{orth}}\frac{\mu_j}{\mu_j+\tau_0} \in [0, 1)$ for $1 \le j \le r$ ($\mu_j > \mu_{\min} > 0, \tau_0 > 0$), $P_{\text{orth}} u_j = (1 - a_j)u_j$ in Equation~\eqref{eq:proj_cvpr} shrinks $u_j^\top(P_{\text{orth}} S_{E\mid A} P_{\text{orth}})u_j$ by $(1 - a_j)^2$, whereas every $v \in \operatorname{span}(U_r)^\perp$ satisfies $u_j^\top v = 0$ ($\forall j \le r$) and $P_{\text{orth}} v = v$; by spectral orthogonality of distinct eigenvalues of $C_\gamma$, $\bigoplus_{\mu \in \operatorname{spec}(C_\gamma)\cap (-\infty,0]}\ker(C_\gamma - \mu I_p) \subseteq \operatorname{span}(U_r)^\perp$ is fixed elementwise. For Proposition~\ref{prop:godel}, conditional on the fixed proper-training fit $(m_{\text{H}}, \sigma_{\text{H}}, \hat{\Sigma}_{\text{H}})$, joint exchangeability of $(X_1,\dots,X_{n_{\text{H}}}, X_{\text{test}})$ implies exchangeability of $(S_1,\dots,S_{n_{\text{H}}}, S_{\text{test}})$. With augmented order statistics $S_{(1)} \le \dots \le S_{(n_{\text{H}})} \le S_{(n_{\text{H}}+1)} := +\infty$ and $k = \lceil(n_{\text{H}}+1)(1-\alpha_{\text{H}})\rceil \in \{1,\dots,n_{\text{H}}+1\}$, split-conformal rank symmetry~\cite{angelopoulos2023conformal} ensures $\mathbb{P}(S_{\text{test}} \le \hat{q}_{1-\alpha_{\text{H}}}) \ge 1 - \alpha_{\text{H}}$. Since $\kappa > 0$ implies $g_{\text{conf}}(x) \ge 0.5 \iff s_{\text{H}}(x) \le \hat{q}_{1-\alpha_{\text{H}}}$ (including $\hat{q}_{1-\alpha_{\text{H}}}=+\infty$ where $g_{\text{conf}}:=1$), $\mathbb{P}(g_{\text{conf}}(X_{\text{test}}) \ge 0.5) \ge 1 - \alpha_{\text{H}}$, and Boole's union bound under Equation~\eqref{eq:godel_cvpr} gives $\mathbb{P}(p_{\text{CADENCE}}(\text{H}\mid X_{\text{test}}) \ge 0.5) \ge 1 - \alpha_{\text{H}} - \epsilon_{\text{disc}}$. \qed
-
-\section{Extended Ablations and Limitations}
-\label{supp:ablations}
-\label{supp:limits}
-
-\textbf{EIU Primitives and Boundary Conditions.} The 12 cascade-deduplicated EIU primitives are \texttt{planner\_stall}, \texttt{focus\_switch}, \texttt{ballistic\_seek}, \texttt{scroll\_scan}, \texttt{corrective\_glide}, \texttt{hover\_verify}, \texttt{dwell\_commit}, \texttt{instant\_teleport}, \texttt{keystroke\_flow}, \texttt{keystroke\_rollover}, \texttt{programmatic\_fill}, and \texttt{edit\_backtrack}, forming $x_{\text{bridge}} \in \mathbb{R}^{38}$ and $x_{\text{motif}} \in \mathbb{R}^{44}$ ($18$ MF-ITF motifs across \texttt{verified\_commit}, \texttt{direct\_teleport}, \texttt{exploratory\_scan}, and \texttt{repair\_cycle} clauses, $6$ WHD scores, $6$ role proportions, $10$ two-hop Levi readouts, and $4$ global summaries; note \texttt{2Wiki$\to$FR} and \texttt{Wiki$\to$Amz} in Table~\ref{tab:cvpr_transfer}a denote \texttt{2Wiki$\to$FRAMES} and \texttt{Wiki$\to$Amazon}). Table~\ref{tab:supp_ablation} reports the complete four-metric ablation suite synchronized with Table~\ref{tab:cvpr_ablation}. Figures~\ref{fig:supp_homog}--\ref{fig:supp_sens} provide the 14-model homogenization spectrum, streaming/delay/open-set curves, and hyperparameter sensitivity sweeps. On coarse server-side Playwright logs lacking $60.00$\,Hz pointer strokes (\texttt{Amazon$\to$Wiki}), discrete jump-only coordinates limit PC-MBB motor observability ($25.73\%$ F1 vs.\ $30.58\%$ on \texttt{Wiki$\to$Amazon}); similarly, extreme $5.00$\,s per-action delays compress continuous tempo medians ($13.07\%$ F1), motivating a pure \texttt{RC-IMH} structural fallback under extreme delay spikes.
-
-\begin{table*}[htbp]
-\centering
-\caption{\textbf{Extended architectural ablation suite} across \texttt{FP-Agent-7.7K} LOTO (BA \% and ECE \%) and \texttt{KnownActions-14LLM} cross-task (\texttt{2Wiki$\to$FRAMES}) and cross-site (\texttt{Wiki$\to$Amazon}) Macro-F1 (\%).}
-\label{tab:supp_ablation}
-\footnotesize
-\setlength{\tabcolsep}{0pt}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccc@{}}
-\toprule
-\textbf{Ablation Variant} & \textbf{FP-LOTO BA $\uparrow$} & \textbf{FP-LOTO ECE $\downarrow$} & \textbf{KA X-Task F1 $\uparrow$} & \textbf{KA X-Site F1 $\uparrow$} \\
-\midrule
-\textbf{CADENCE (Full)} & \textbf{99.20} & \textbf{0.24} & \textbf{53.42} & \textbf{27.67} \\
-w/o PC-MBB (Motifs Only) & 97.53 & 2.23 & 33.92 & 13.76 \\
-w/o RC-IMH (Bridge Only) & \underline{98.86} & 0.31 & 52.09 & 25.67 \\
-Single-Triads Only (No Clause Hyperedges) & \textbf{99.20} & 0.79 & 53.07 & \underline{26.41} \\
-Isotropic Bridge ($\Sigma = \sigma^2 I_d$) & \textbf{99.20} & 0.74 & \underline{53.19} & 24.83 \\
-w/o OCTD (No Interface Contraction) & \textbf{99.20} & 0.84 & \textbf{53.42} & 24.94 \\
-w/o STTC (No Test-Time Calibration) & \textbf{99.20} & 0.31 & 52.58 & 24.20 \\
-Neural GRL-SupCon Tower Only ($\beta_{\text{eff}} = 1.00$) & 99.18 & \underline{0.25} & 51.17 & 21.83 \\
-Coordinate-Masked Tree Only ($\beta_{\text{eff}} = 0.00$) & 98.83 & \underline{0.25} & 52.72 & 26.28 \\
-\bottomrule
-\end{tabular*}
-\end{table*}
-
-\begin{figure*}[htbp]
-    \centering
-    \includegraphics[width=0.92\textwidth]{../shared_figures/fig4_homogenization_spectrum.pdf}
-    \caption{\textbf{Behavioral homogenization spectrum across 14 frontier VLM/LLM agents ($400$ balanced episodes/model) vs.\ human reference operators} ($H_{\text{role}} = 0.7666$ vs.\ $0.4537$--$0.5360$).}
-    \label{fig:supp_homog}
-\end{figure*}
-
-\begin{figure*}[htbp]
-    \centering
-    \includegraphics[width=0.92\textwidth]{../shared_figures/fig5_streaming_delay_openset.pdf}
-    \caption{\textbf{Streaming prefix attribution, timing-delay resilience, and zero-shot unseen-family open-set AUROC-OS} ($97.93\%$ mean across 7 held-out CUA frameworks).}
-    \label{fig:supp_stream}
-\end{figure*}
-
-\begin{figure*}[htbp]
-    \centering
-    \includegraphics[width=0.92\textwidth]{../shared_figures/fig7_ablation_sensitivity.pdf}
-    \caption{\textbf{Hyperparameter sensitivity on cross-site 14-LLM attribution (\texttt{Wiki$\to$Amazon}, Cross-Site Macro-F1 \%; uniform 14-class chance $= 7.14\%$)} across bottleneck dimension $d_{\text{lat}}$, OCTD strength $\lambda_{\text{orth}}$ ($24.94\%\to 28.66\%$ Macro-F1), and fusion weight $\beta$.}
-    \label{fig:supp_sens}
-\end{figure*}
 
 \end{document}

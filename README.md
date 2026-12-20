@@ -174,7 +174,7 @@ CADENCE/
 
 1. **NeurIPS 2027** — [*CADENCE: Cognitive-Action Deconfounded Evolution Network for Calibrated Evaluation of Computer-Use Agents*](papers/neurips2027/neurips2027_cadence.pdf) ([LaTeX source](papers/neurips2027/main.tex))
 2. **ACL 2027** — [*CADENCE: Deconfounded Discourse Motifs and Behavioral Homogenization in Language-Driven Computer-Use Agents*](papers/acl2027/acl2027_cadence.pdf) ([LaTeX source](papers/acl2027/main.tex))
-3. **CVPR 2027** — [*CADENCE: Phase-Coupled Neuromotor Bridges and Causal Deconfounding for Visual Computer-Use Agent Forensics*](papers/cvpr2027/cvpr2027_cadence.pdf) ([LaTeX source](papers/cvpr2027/main.tex))
+3. **CVPR 2027** — [*CADENCE: Phase-Coupled Neuromotor Bridges and Causal Deconfounding for Visual Computer-Use Agent Forensics*](papers/cvpr2027/cvpr2027_cadence.pdf) ([Supplement](papers/cvpr2027/cvpr2027_cadence_supplement.pdf), [LaTeX source](papers/cvpr2027/main.tex))
 
 ---
 
