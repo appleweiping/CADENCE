@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/appleweiping/ComputerUseAgent/schemas/cui-trace-v2.schema.json",
+  "$id": "https://cadence-schema.org/schemas/cui-trace-v2.schema.json",
   "title": "ComputerUseAgent TraceEnvelopeV2 browser session export (cui-trace-v2)",
   "description": "Self-contained, closed, privacy-sanitized browser trace contract with session-global ordering. No external schema registry or network access is required. Since recorder 0.5.0, keydown/keyup events on private targets (target.password_like=true) carry key \"<redacted>\", key_class null, keyboard.repeat/location/hold_ms null, and null modifier flags.",
   "type": "object",

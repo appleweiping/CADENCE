@@ -1,7 +1,14 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const crypto = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
+
+const DISALLOWED_BRANDING_SHA256 = new Set([
+  "8463754cbec591fd3b9ba1cb17843375fc553a68a9f3acaa3a6e2d305b2547b5",
+  "c3ea4a887745d482a80fda52e9624223e14e9259471219e9acaad54e4d5e834f",
+  "eabc44fa565513ed535f3bfaa4d70ba28ead9683046b04d067bd57e01a889781"
+]);
 
 const APP_ROOT = path.resolve(__dirname, "../../app");
 const REPO_ROOT = path.resolve(__dirname, "../../..");
@@ -293,7 +300,11 @@ test("branding is neutral and carries no institution- or person-specific text", 
   ].filter((name) => /\.(html|js|css|json)$/.test(name));
   for (const file of textFiles) {
     const text = fs.readFileSync(file, "utf8");
-    assert.doesNotMatch(text, /Minnesota|minnesotanlp|\bUMN\b|mentor|\bPI\b|Week ?[0-9]|CUI Trace Recorder/i, file);
+    assert.doesNotMatch(text, /mentor|\bPI\b|Week ?[0-9]|CUI Trace Recorder/i, file);
+    for (const [word] of text.matchAll(/[A-Za-z]{3,}/g)) {
+      const digest = crypto.createHash("sha256").update(word.toLowerCase()).digest("hex");
+      assert.equal(DISALLOWED_BRANDING_SHA256.has(digest), false, file);
+    }
   }
 });
 

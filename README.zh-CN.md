@@ -31,9 +31,9 @@ CADENCE 仅依赖严格脱敏的时空结构遥测（**零原始文本、零 URL
 
 | 模块 | 代码实现 | 数学建模与核心机制 | 实验与工程收益 |
 | :--- | :--- | :--- | :--- |
-| **1. 相位耦合多尺度布朗桥** | [`PC-MBB`](src/cadence/bridge/wiener.py) | 证明非均匀时间各向异性固定端点 Wiener 过程的三对角时间精度分解与收缩协方差估计（**Theorem 1**），复杂度由 $\mathcal{O}(T^3 + T^2 d)$ 降至精确 $\mathcal{O}(Td^2)$（固定通道维数 $d=8$ 时关于序列长度 $T$ 严格线性 $\mathcal{O}(T)$） | $T=1024$ 时实现 **$323.99\times$ 加速**（`0.548 ms` vs. `177.48 ms`，数值误差 $< 10^{-14}$），通过微窗口与全会话多尺度桥残差差值 $\Delta_{\text{ms}}$ 精准暴露局部样条伪装 |
-| **2. 递归认知-交互模体超图** | [`RC-IMH`](src/cadence/motif/hypergraph.py) | 将级联去重后的 12 类基本交互单元（`EIU`）解析为三层递归交互超图并提升至有向 Levi 图，提取 18 类时序不变三元/子句模体（`MF-ITF`、`WHD` 与角色三元组熵 $H_{\text{role}}$） | 对注入延迟具备结构不变性（`500 ms` 随机延迟下领先最强基线 **+17.00 Macro-F1**），并揭示 14 个前沿大模型相对真实人类存在 **34.94% 认知模体多样性坍缩** |
-| **3. 正交对比任务去混淆** | [`OCTD`](src/cadence/deconfound/hsic.py) | 在对比散度算子 $C_\gamma = S_{E\mid A} - \gamma S_{A\mid E}$ 上构造对称收缩映射 $P_{\text{orth}}$（**Theorem 2**），结合**双几何融合**（子空间收缩双塔 GRL-SupCon 网络 + 坐标掩码梯度提升树） | 将特征与任务间的核 `RBF-HSIC` 统计依赖降低 **92.13%**（`0.0176 -> 0.0014`），跨任务校准误差 `ECE` 降低 **71.4%** |
+| **1. 相位耦合多尺度布朗桥** | [`PC-MBB`](src/cadence/bridge/wiener.py) | 证明非均匀时间各向异性固定端点 Wiener 过程的三对角时间精度分解与收缩协方差估计（**Theorem 1**），复杂度由 $\mathcal{O}(T^3 + T^2 d)$ 降至精确 $\mathcal{O}(Td^2)$（固定通道维数 $d=8$ 时关于序列长度 $T$ 严格线性 $\mathcal{O}(T)$） | $T=1024$ 时实现 **$323.99\times$ 加速**（`0.55 ms` vs. `177.48 ms`，数值误差 $< 10^{-14}$），通过微窗口与全会话多尺度桥残差差值 $\Delta_{\text{ms}}$ 精准暴露局部样条伪装 |
+| **2. 递归认知-交互模体超图** | [`RC-IMH`](src/cadence/motif/hypergraph.py) | 将级联去重后的 12 类基本交互单元（`EIU`）解析为三层递归交互超图并提升至有向 Levi 图，提取 18 类时序不变三元/子句模体（`MF-ITF`、`WHD` 与角色三元组熵 $H_{\text{role}}$） | 对注入延迟具备结构不变性（`Jitter-500ms` 扰动下领先最强基线 **+17.00 Macro-F1**），并揭示 14 个前沿大模型相对真实人类存在 **34.94% 认知模体多样性坍缩** |
+| **3. 正交对比任务去混淆** | [`OCTD`](src/cadence/deconfound/hsic.py) | 在对比散度算子 $C_\gamma = S_{E\mid A} - \gamma S_{A\mid E}$ 上构造对称收缩映射 $P_{\text{orth}}$（**Theorem 2**），结合**双几何融合**（子空间收缩双塔 GRL-SupCon 网络 + 坐标掩码梯度提升树） | 将特征与任务间的核 `RBF-HSIC` 统计依赖降低 **92.13%**（`0.0176 -> 0.0014`），跨任务校准误差 `ECE` 降低 **71.43%** |
 | **4. 选择性测试时校准与接管解码** | [`STTC-CPA`](src/cadence/calibration/takeover.py) | 融合低熵锚点漂移校准、**Gödel $t$-模分裂保形人类流形门控**（**Proposition 1**）、Mahalanobis-Helmholtz 自由能新颖度与 $\mathcal{O}(M)$ 事件质量加权 Viterbi 解码 | 在 `DarkAgent` 协同拟态下保持 **96.45% BA**，未见智能体家族开放集 `AUROC-OS` 达 **97.93%**，人机协同接管定位 `IoU` 达 **85.31%** |
 
 ---
@@ -57,10 +57,10 @@ CADENCE 仅依赖严格脱敏的时空结构遥测（**零原始文本、零 URL
 
 所有定量指标均由 [`benchmarks/results/`](benchmarks/results/fp_agent_7728.json) 下的完整实验证据文件支撑，并通过 `python tools/ci/verify_evidence.py` 自动校验：
 
-- **`CADENCE-Arena-2027`（$N=624$，8 个 2026 前沿模型 × 4 种隐蔽对抗策略 + 人类基线）**：在 `GhostCursor` B 样条伪装下取得 **97.92% BA**，在 `DarkAgent/Behavium` 协同拟态下取得 **96.45% BA**（领先最强基线 `ToS-HyperGAT` **+34.69 个百分点**，领先静态特征检测器 `FP-Agent` / `AgentShield-Kin` **+46.45 个百分点**）。
-- **`FP-Agent-7.7K`（$N=7,728$，7 类主流 CUA 框架 × 3 类真实网页任务）**：在最严苛的 **21 格未见家族 × 未见任务（`LOAFO × LOTO`）零样本网格**上包揽第一（**BA 99.03%**、**AUROC 100.00%**、**ECE 0.63%**）；7 折未见家族开放集检测平均 **AUROC-OS 达 97.93%**。
-- **`KnownActions-14LLM`（$N=23,103$，14 类大模型底座 × 5 个网页基准）**：`WebShop` 域内 14 分类取得 **80.47% Macro-F1 / 2.61% ECE**；`2WikiMultiHopQA -> FRAMES`（10,963 条轨迹）零样本跨任务迁移达 **53.95% Macro-F1**（超越 `FP-Agent` **+11.25**、超越 `KnownActions-XGB` **+12.70**）；`500 ms` 随机延迟扰动下保持 **62.37% F1**（超越 `KnownActions-XGB` **+17.00**）。
-- **`CADENCE-CoExec`（$N=1,200$，人机双向与多轮协同接管基准）**：`CADENCE-CPA (Full)` 取得 **85.31% Temporal IoU**、**91.55% 帧准确率**与 **78.91% Switch F1@5**（较最强外部滑窗基线提升 **+24.79 IoU** 与 **+38.11 F1@5**）。
+- **`CADENCE-Arena-2027`（$N=624$，8 个 2026 前沿模型 × 4 种隐蔽对抗策略 + 人类基线）**：在 `GhostCursor` B 样条伪装下取得 **97.92% BA**（相对提升 **+9.15%**），在 `DarkAgent` 协同拟态下取得 **96.45% BA**（相对最强基线 `ToS-HyperGAT` 提升 **+56.17%** / +34.69 个百分点，领先静态特征检测器 `FP-Agent` / `AgentShield-Kin` **+46.45 个百分点**）。
+- **`FP-Agent-7.7K`（$N=7,728$，7 类主流 CUA 框架 × 3 类真实网页任务）**：在最严苛的 **21 格未见家族 × 未见任务（`LOAFO × LOTO`）零样本网格**上包揽第一（**BA 99.03%**、**AUROC 100.00%**、**ECE 0.63%**，ECE 相对提升 **+41.67%**）；7 折未见家族开放集检测平均 **AUROC-OS 达 97.93%**。
+- **`KnownActions-14LLM`（$N=23,103$，14 类大模型底座 × 5 个网页基准）**：`WebShop` 域内 14 分类取得 **80.47% Macro-F1 / 2.61% ECE**；`2Wiki -> FRAMES`（10,963 条轨迹）零样本跨任务迁移达 **53.95% Macro-F1**（相对提升 **+26.35%**，超越 `FP-Agent` **+11.25**、超越 `KnownActions-XGB` **+12.70**）；`Jitter-500ms` 随机延迟扰动下保持 **62.37% F1**（超越 `KnownActions-XGB` **+17.00**）。
+- **`CADENCE-CoExec`（$N=1,200$，人机双向与多轮协同接管基准）**：`CADENCE-CPA` 取得 **85.31% Temporal IoU**、**91.55% 帧准确率**与 **78.91% Switch F1@5**（较最强外部滑窗基线相对提升 **+40.96% IoU** 与 **+93.41% F1@5**）。
 
 ---
 

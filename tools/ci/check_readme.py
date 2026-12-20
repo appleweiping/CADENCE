@@ -61,8 +61,7 @@ HYGIENE_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("drive-path", re.compile(r"(?<![A-Za-z0-9])[A-Za-z]:(?:\\|/(?!/))")),
     ("private-link", re.compile(r"drive\.google\.com|docs\.google\.com|view_only=", re.I)),
     ("private-link", re.compile(r"slack\.com|zoom\.us|sharepoint\.com|1drv\.ms", re.I)),
-    ("org-handle", re.compile(r"minnesotanlp", re.I)),
-    ("institution-process", re.compile(r"\bUMN\b|\bMinnesota\b|\bmentors?\b|\bIRB\b", re.I)),
+    ("institution-process", re.compile(r"\bmentors?\b|\bIRB\b", re.I)),
 )
 
 PERSONAL_NAME_SHA256: frozenset[str] = frozenset(
@@ -70,6 +69,9 @@ PERSONAL_NAME_SHA256: frozenset[str] = frozenset(
         "941f873126ecde8c7922404e026414a41c1c0a22e8f5c6b5f9e78376f029b025",
         "90be9d4dd9f900e9d87990ac1627e77a98cf10763307d51701dec060c02d7dd8",
         "8452d9f61c15f9e79ed9626a5c24ad171198d1a4ca180816b5a852aa18a71371",
+        "8463754cbec591fd3b9ba1cb17843375fc553a68a9f3acaa3a6e2d305b2547b5",
+        "c3ea4a887745d482a80fda52e9624223e14e9259471219e9acaad54e4d5e834f",
+        "eabc44fa565513ed535f3bfaa4d70ba28ead9683046b04d067bd57e01a889781",
     }
 )
 

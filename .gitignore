@@ -86,3 +86,21 @@ backups/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# --- Internal audit traces & LaTeX auxiliary files ------------------------
+.aris/
+CITATION_AUDIT.*
+KILL_ARGUMENT.*
+PAPER_CLAIM_AUDIT.*
+PROOF_AUDIT.*
+*.aux
+*.bbl
+*.blg
+*.out
+*.fdb_latexmk
+*.fls
+*.synctex.gz
+*.toc
+*.lof
+*.lot
+*.spl

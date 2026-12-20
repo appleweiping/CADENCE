@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/appleweiping/ComputerUseAgent/schemas/cui-trace-v1.schema.json",
+  "$id": "https://cadence-schema.org/schemas/cui-trace-v1.schema.json",
   "title": "ComputerUseAgent Trace Recorder V1 session export (cui-trace-v1)",
   "description": "Legacy V1 JSON export of the ComputerUseAgent Trace Recorder (formerly CUI Trace Recorder). New metadata fields are optional so exports from recorder 0.2 remain valid. Since recorder 0.5.0, key events on private targets carry null keyboard.repeat/location and null modifier flags.",
   "type": "object",

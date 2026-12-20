@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/appleweiping/CADENCE/schemas/cadence-trace-v2.schema.json",
+  "$id": "https://cadence-schema.org/schemas/cadence-trace-v2.schema.json",
   "title": "CADENCE Behavioral Interaction Trace v2",
   "description": "Privacy-safe, high-resolution sub-millisecond browser interaction trace for CADENCE behavioral evaluation and human-agent takeover segmentation.",
   "type": "object",

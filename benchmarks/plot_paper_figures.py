@@ -49,9 +49,35 @@ PALETTE = {
     "Agent": "#BE123C",
 }
 
+CANONICAL_ACTOR_LABELS: dict[str, str] = {
+    "Human_IRB_Reference": "Human Reference",
+    "claude_opus_4_6": "claude-opus-4-6",
+    "gemini_3_1": "gemini-3.1",
+    "gemini_3_flash": "gemini-3-flash",
+    "gemma-4-31B-it": "gemma-4-31B-it",
+    "gemma_4_26B_A4B_it": "gemma-4-26B-A4B-it",
+    "glm_4.6v": "glm-4.6v",
+    "glm_4.6v_flash": "glm-4.6v-flash",
+    "gpt_5_4": "gpt-5.4",
+    "qwen3_5_27b": "qwen3.5-27b",
+    "qwen3_5_9b": "qwen3.5-9b",
+    "qwen3vl_30b_a3b": "qwen3vl-30b-a3b",
+    "qwen3vl_8b": "qwen3vl-8b",
+    "seed_2_lite": "seed-2-lite",
+    "uitars_7b": "uitars-7b",
+}
+
+PDF_CLEAN_METADATA: dict[str, str | None] = {
+    "Creator": None,
+    "Producer": None,
+    "Author": None,
+    "Title": None,
+    "CreationDate": None,
+}
+
 
 def _save(fig: plt.Figure, out_dir: Path, stem: str) -> None:
-    fig.savefig(out_dir / f"{stem}.pdf", bbox_inches="tight", facecolor="#FFFFFF")
+    fig.savefig(out_dir / f"{stem}.pdf", bbox_inches="tight", facecolor="#FFFFFF", metadata=PDF_CLEAN_METADATA)
     fig.savefig(out_dir / f"{stem}.png", dpi=300, bbox_inches="tight", facecolor="#FFFFFF")
     plt.close(fig)
 
@@ -67,15 +93,15 @@ def plot_fig1_teaser(
     coexec: dict[str, Any],
     out_dir: Path,
 ) -> None:
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.6, 3.9), gridspec_kw={"width_ratios": [1.32, 0.92]})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.6, 3.85), gridspec_kw={"width_ratios": [1.34, 0.92]})
 
     # Left: 5-pillar generalization & evasion comparison (%) — all 5 methods evaluated on all 5 pillars
     pillars = [
         "Cross-Task\n(FP-LOTO BA)",
         "Zero-Shot Grid\n(LOAFO×LOTO)",
         "Stealth Mimicry\n(DarkAgent BA)",
-        "Cross-Task 14-LLM\n(2Wiki→FR F1)",
-        "Cross-Site 14-LLM\n(Wiki→Amz F1)",
+        "Cross-Task 14-LLM\n(2Wiki→FRAMES)",
+        "Cross-Site 14-LLM\n(Wiki→Amazon)",
     ]
     methods = ["Legacy-CUA23", "FP-Agent", "KnownActions-XGB", "AgentLSTM", "CADENCE"]
     x = np.arange(len(pillars))
@@ -105,23 +131,23 @@ def plot_fig1_teaser(
                 ax1.text(
                     b.get_x() + b.get_width() / 2.0,
                     b.get_height() + 1.2,
-                    f"{b.get_height():.1f}",
+                    f"{b.get_height():.2f}",
                     ha="center",
                     va="bottom",
-                    fontsize=7.3,
+                    fontsize=6.8,
                     fontweight="bold",
                     color="#1D4ED8",
                 )
 
     ax1.set_xticks(x)
-    ax1.set_xticklabels(pillars, fontsize=8.0)
+    ax1.set_xticklabels(pillars, fontsize=7.9)
     ax1.set_ylabel("Score (%)")
-    ax1.set_ylim(0, 122)
+    ax1.set_ylim(0, 123)
     ax1.grid(axis="y")
     ax1.spines["top"].set_visible(False)
     ax1.spines["right"].set_visible(False)
     ax1.set_title("(a) SOTA Generalization Across Shift & Coordinated Mimicry")
-    ax1.legend(ncol=3, loc="upper right", fontsize=7.4)
+    ax1.legend(ncol=3, loc="upper right", fontsize=7.3)
 
     # Right: Causal Deconfounding & Calibration Audit (OCTD + STTC)
     audit = fp["causal_deconfounding_audit"]
@@ -142,7 +168,7 @@ def plot_fig1_teaser(
         100.0 * ab["CADENCE (Full)"]["ka_crosssite_f1"],
     ]
     x2 = np.arange(len(categories))
-    w2 = 0.33
+    w2 = 0.34
     b_bef = ax2.bar(x2 - w2 / 2, before_vals, width=w2, label="Confounded (w/o OCTD)", color="#E11D48", alpha=0.84)
     b_aft = ax2.bar(x2 + w2 / 2, after_vals, width=w2, label="CADENCE (With OCTD)", color="#1D4ED8", alpha=0.95)
     for bars_g, clr in ((b_bef, "#9F1239"), (b_aft, "#1D4ED8")):
@@ -150,22 +176,22 @@ def plot_fig1_teaser(
             ax2.text(
                 b.get_x() + b.get_width() / 2.0,
                 b.get_height() + 0.6,
-                f"{b.get_height():.1f}",
+                f"{b.get_height():.2f}",
                 ha="center",
                 va="bottom",
-                fontsize=7.5,
+                fontsize=7.1,
                 fontweight="bold",
                 color=clr,
             )
     ax2.set_xticks(x2)
-    ax2.set_xticklabels(categories, fontsize=8.0)
+    ax2.set_xticklabels(categories, fontsize=7.9)
     ax2.set_ylabel("Scaled Metric Value")
-    ax2.set_ylim(0, 35)
+    ax2.set_ylim(0, 35.5)
     ax2.grid(axis="y")
     ax2.spines["top"].set_visible(False)
     ax2.spines["right"].set_visible(False)
-    ax2.set_title("(b) Causal Task Deconfounding (OCTD)")
-    ax2.legend(loc="upper left", fontsize=7.5)
+    ax2.set_title("(b) Contrast Task Deconfounding (OCTD)")
+    ax2.legend(loc="upper left", fontsize=7.4)
 
     fig.tight_layout()
     _save(fig, out_dir, "fig1_cvpr_teaser")
@@ -176,10 +202,10 @@ def plot_fig2_evasion_and_transfer(
     arena: dict[str, Any],
     out_dir: Path,
 ) -> None:
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.5, 3.8))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.6, 3.8))
 
     regimes = ["vanilla", "delay_jitter", "ghost_bspline", "darkagent_behavium"]
-    reg_labels = ["Vanilla CUA", "Delay Jitter", "GhostCursor\nB-Spline", "DarkAgent\nBehavium"]
+    reg_labels = ["Vanilla", "Arena-Delay", "GhostCursor", "DarkAgent"]
     methods = ["Legacy-CUA23", "FP-Agent", "KnownActions-XGB", "AgentLSTM", "BBScoreV2-Traj", "CADENCE"]
 
     x = np.arange(len(regimes))
@@ -190,23 +216,23 @@ def plot_fig2_evasion_and_transfer(
         ax1.plot(x, ys, marker=mk, linewidth=lw, label=m, color=PALETTE[m])
     ax1.axhline(50.0, color="#94A3B8", linestyle="--", linewidth=0.9)
     ax1.set_xticks(x)
-    ax1.set_xticklabels(reg_labels, fontsize=8.3)
+    ax1.set_xticklabels(reg_labels, fontsize=8.4)
     ax1.set_ylabel("Balanced Accuracy (%)")
     ax1.set_ylim(42, 104)
     ax1.grid(True)
     ax1.spines["top"].set_visible(False)
     ax1.spines["right"].set_visible(False)
-    ax1.set_title("(a) Live 2026 Frontier CUA Adversarial Evasion")
+    ax1.set_title("(a) Live Frontier CUA Adversarial Evasion")
     ax1.legend(loc="lower left", ncol=2, fontsize=7.4)
 
     # Panel (b): KnownActions 14-LLM Transfer Matrix
     settings = [
-        ("In-Dom\n2Wiki", ka["indomain_14way"]["2wikimultihop"]),
-        ("In-Dom\nWebShop", ka["indomain_14way"]["webshop"]),
-        ("X-Task\n2Wiki→FR", ka["cross_task_14way"]["2wikimultihop_to_frames"]),
-        ("X-Task\nShop→DS", ka["cross_task_14way"]["webshop_to_deepshop"]),
-        ("X-Site\nWiki→Amz", ka["cross_site_14way"]["wikipedia_to_amazon"]),
-        ("X-Site\nAmz→Wiki", ka["cross_site_14way"]["amazon_to_wikipedia"]),
+        ("2Wiki\n(In-Domain)", ka["indomain_14way"]["2wikimultihop"]),
+        ("WebShop\n(In-Domain)", ka["indomain_14way"]["webshop"]),
+        ("2Wiki→\nFRAMES", ka["cross_task_14way"]["2wikimultihop_to_frames"]),
+        ("WebShop→\nDeepShop", ka["cross_task_14way"]["webshop_to_deepshop"]),
+        ("Wiki→\nAmazon", ka["cross_site_14way"]["wikipedia_to_amazon"]),
+        ("Amazon→\nWiki", ka["cross_site_14way"]["amazon_to_wikipedia"]),
     ]
     sub_m = ["KnownActions-XGB", "FP-Agent", "AgentLSTM", "ToS-HyperGAT", "CADENCE"]
     x2 = np.arange(len(settings))
@@ -215,7 +241,7 @@ def plot_fig2_evasion_and_transfer(
         vals = [100.0 * d[m]["macro_f1"] for _, d in settings]
         ax2.bar(x2 + (idx - 2) * w, vals, width=w * 0.92, label=m, color=PALETTE[m])
     ax2.set_xticks(x2)
-    ax2.set_xticklabels([lbl for lbl, _ in settings], fontsize=7.8)
+    ax2.set_xticklabels([lbl for lbl, _ in settings], fontsize=7.6)
     ax2.set_ylabel("14-Way Macro-F1 (%)")
     ax2.set_ylim(0, 102)
     ax2.grid(axis="y")
@@ -255,7 +281,7 @@ def plot_fig3_deconfounding_tsne(fp: dict[str, Any], out_dir: Path) -> None:
 
     ax1.set_title(f"(a) Before OCTD: Task-Separated Islands\n(Kernel RBF-HSIC = {audit['hsic_before_octd']:.4f})")
     ax2.set_title(
-        f"(b) After OCTD: Task-Null Projected Geometry\n(Kernel RBF-HSIC = {audit['hsic_after_octd']:.4f}, −{drop_pct:.1f}% Confounding)"
+        f"(b) After OCTD: Task-Null Projected Geometry\n(Kernel RBF-HSIC = {audit['hsic_after_octd']:.4f}, −{drop_pct:.2f}% Confounding)"
     )
     for ax in (ax1, ax2):
         ax.set_xticks([])
@@ -269,23 +295,23 @@ def plot_fig3_deconfounding_tsne(fp: dict[str, Any], out_dir: Path) -> None:
 def plot_fig4_homogenization_spectrum(ka: dict[str, Any], out_dir: Path) -> None:
     hom = ka["behavioral_homogenization_analysis"]
     actors = ["Human_IRB_Reference"] + sorted([k for k in hom if k != "Human_IRB_Reference"])
-    short_names = ["Human (Real)" if a == "Human_IRB_Reference" else a.replace("_", "-")[:16] for a in actors]
+    canonical_names = [CANONICAL_ACTOR_LABELS.get(a, a) for a in actors]
     ents = [hom[a]["corpus_role_trigram_entropy"] for a in actors]
     concs = [100.0 * hom[a]["top1_motif_concentration"] for a in actors]
 
     order = np.argsort(ents)[::-1]
-    short_sorted = [short_names[i] for i in order]
+    names_sorted = [canonical_names[i] for i in order]
     ents_sorted = [ents[i] for i in order]
     concs_sorted = [concs[i] for i in order]
-    colors = ["#0F766E" if short_sorted[i] == "Human (Real)" else "#1D4ED8" for i in range(len(order))]
+    colors = ["#0F766E" if names_sorted[i] == "Human Reference" else "#1D4ED8" for i in range(len(order))]
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.2, 3.9), gridspec_kw={"width_ratios": [1.3, 0.9]})
-    y_pos = np.arange(len(short_sorted))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.4, 4.0), gridspec_kw={"width_ratios": [1.34, 0.9]})
+    y_pos = np.arange(len(names_sorted))
     ax1.barh(y_pos, ents_sorted, color=colors, height=0.68, alpha=0.9)
     ax1.set_yticks(y_pos)
-    ax1.set_yticklabels(short_sorted, fontsize=8.0)
+    ax1.set_yticklabels(names_sorted, fontsize=8.0)
     ax1.invert_yaxis()
-    ax1.set_xlabel("Normalized Role-Trigram Diversity Entropy H_role (↑ More Diverse)")
+    ax1.set_xlabel("Normalized Role-Trigram Diversity Entropy $H_{\\mathrm{role}}$ (↑ More Diverse)")
     ax1.set_title("(a) Behavioral Homogenization Across 14 Frontier LLMs vs. Humans")
     ax1.grid(axis="x")
     ax1.spines["top"].set_visible(False)
@@ -293,7 +319,7 @@ def plot_fig4_homogenization_spectrum(ka: dict[str, Any], out_dir: Path) -> None
 
     ax2.scatter(ents_sorted[1:], concs_sorted[1:], s=52, color="#BE123C", alpha=0.85, label="14 Frontier LLMs")
     ax2.scatter([ents_sorted[0]], [concs_sorted[0]], s=115, marker="*", color="#0F766E", label="Human Reference")
-    ax2.set_xlabel("Corpus Role-Trigram Entropy H_role")
+    ax2.set_xlabel("Corpus Role-Trigram Entropy $H_{\\mathrm{role}}$")
     ax2.set_ylabel("Top-1 Motif Concentration (%)")
     ax2.set_title("(b) Diversity vs. Motif Monoculture")
     ax2.grid(True)
@@ -306,7 +332,7 @@ def plot_fig4_homogenization_spectrum(ka: dict[str, Any], out_dir: Path) -> None
 
 
 def plot_fig5_streaming_delay_openset(ka: dict[str, Any], fp: dict[str, Any], out_dir: Path) -> None:
-    fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(12.4, 3.5))
+    fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(12.5, 3.55))
 
     # (a) Zero-retraining streaming early prefix curve
     pcts = ["10pct", "20pct", "35pct", "50pct", "75pct", "100pct"]
@@ -353,18 +379,18 @@ def plot_fig5_streaming_delay_openset(ka: dict[str, Any], fp: dict[str, Any], ou
     # (c) Unseen-CUA-Family Open-Set AUROC-OS across 7 held-out families
     os_map = fp["loafo_openset_auroc_cadence"]["per_family"]
     cua_fams = sorted(os_map.keys())
-    short_f = [
-        f.replace("ChatGPT Agent", "ChatGPT").replace("Browser Use", "BrUse").replace("Atlas Agent", "Atlas")[:9]
-        for f in cua_fams
-    ]
     cua_os = [100.0 * float(os_map[f]) for f in cua_fams]
     xf = np.arange(len(cua_fams))
     ax3.bar(xf, cua_os, color="#1D4ED8", width=0.62, alpha=0.92, label="CADENCE Conformal Open-Set")
     ax3.axhline(
-        float(np.mean(cua_os)), color="#0F766E", linestyle="--", linewidth=1.2, label=f"Mean={np.mean(cua_os):.1f}%"
+        float(np.mean(cua_os)),
+        color="#0F766E",
+        linestyle="--",
+        linewidth=1.2,
+        label=f"Mean = {np.mean(cua_os):.2f}%",
     )
     ax3.set_xticks(xf)
-    ax3.set_xticklabels(short_f, rotation=28, ha="right", fontsize=7.5)
+    ax3.set_xticklabels(cua_fams, rotation=26, ha="right", fontsize=7.4)
     ax3.set_ylabel("Open-Set AUROC-OS (%)")
     ax3.set_ylim(85, 102)
     ax3.set_title("(c) Zero-Shot Unseen-Family Open-Set")
@@ -378,12 +404,11 @@ def plot_fig5_streaming_delay_openset(ka: dict[str, Any], fp: dict[str, Any], ou
 
 
 def plot_fig6_coexec_and_scaling(coexec: dict[str, Any], out_dir: Path) -> None:
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.2, 3.6), gridspec_kw={"width_ratios": [1.22, 0.92]})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.3, 3.6), gridspec_kw={"width_ratios": [1.22, 0.94]})
 
     case = coexec["coexec_case_study"]
     raw_u_t = np.array(case["unit_times_ms"], dtype=np.float64) / 1000.0
     u_p = np.array(case["unit_agent_probs"], dtype=np.float64)
-    # Keep only active non-zero-span points or gently separate exact timestamp ties for clean plotting
     keep_mask = np.ones(len(raw_u_t), dtype=bool)
     for k in range(1, len(raw_u_t)):
         if abs(raw_u_t[k] - raw_u_t[k - 1]) < 1e-3:
@@ -413,20 +438,35 @@ def plot_fig6_coexec_and_scaling(coexec: dict[str, Any], out_dir: Path) -> None:
     ax1.spines["right"].set_visible(False)
     ax1.legend(loc="lower right", fontsize=7.5)
 
-    # (b) Theorem 1 O(Td) vs O(T^3) scaling
+    # (b) Theorem 1 O(Td^2) vs O(T^3 + T^2 d) scaling
     sc = coexec["theorem1_complexity_scaling"]
     ts = [int(k) for k in sc]
     fast_ms = [sc[str(k)]["cadence_tridiagonal_ms"] for k in ts]
     dense_ms = [sc[str(k)]["bbscore_dense_cholesky_ms"] for k in ts]
-    ax2.loglog(ts, dense_ms, marker="s", linewidth=2.0, color="#E11D48", label="Dense Matrix O(T³ + T²d) [BBScoreV2]")
-    ax2.loglog(ts, fast_ms, marker="o", linewidth=2.3, color="#1D4ED8", label="Tridiagonal Precision O(Td) [CADENCE]")
-    ax2.set_xlabel("Episode Trajectory Length T (log scale)")
+    speedup = sc["1024"]["speedup_x"]
+    ax2.loglog(
+        ts,
+        dense_ms,
+        marker="s",
+        linewidth=2.0,
+        color="#E11D48",
+        label="Dense Matrix $\\mathcal{O}(T^3 + T^2 d)$ [BBScoreV2]",
+    )
+    ax2.loglog(
+        ts,
+        fast_ms,
+        marker="o",
+        linewidth=2.3,
+        color="#1D4ED8",
+        label="Tridiagonal Precision $\\mathcal{O}(Td^2)$ [CADENCE]",
+    )
+    ax2.set_xlabel("Episode Trajectory Length $T$ (log scale)")
     ax2.set_ylabel("Inference Latency per Trace (ms, log)")
-    ax2.set_title("(b) Theorem 1 Exact Linear-Time Scaling (324×)")
+    ax2.set_title(f"(b) Theorem 1 Exact Linear-Time Scaling ({speedup:.2f}×)")
     ax2.grid(True, which="both")
     ax2.spines["top"].set_visible(False)
     ax2.spines["right"].set_visible(False)
-    ax2.legend(loc="upper left", fontsize=7.4)
+    ax2.legend(loc="upper left", fontsize=7.3)
 
     fig.tight_layout()
     _save(fig, out_dir, "fig6_coexec_and_scaling")
@@ -439,25 +479,25 @@ def plot_fig7_sensitivity(coexec: dict[str, Any], out_dir: Path) -> None:
     d_keys = [int(k) for k in sens["latent_dim"]]
     d_vals = [100.0 * sens["latent_dim"][str(k)]["macro_f1"] for k in d_keys]
     ax1.plot(d_keys, d_vals, marker="o", linewidth=2.2, color="#1D4ED8")
-    ax1.set_xlabel("Latent Dimension d_lat")
+    ax1.set_xlabel("Latent Dimension $d_{\\mathrm{lat}}$")
     ax1.set_ylabel("Cross-Site Macro-F1 (%)")
-    ax1.set_title("(a) Bottleneck Dimension d_lat")
+    ax1.set_title("(a) Bottleneck Dimension $d_{\\mathrm{lat}}$")
     ax1.grid(True)
 
     l_keys = [float(k) for k in sens["orth_strength"]]
     l_vals = [100.0 * sens["orth_strength"][str(k)]["macro_f1"] for k in sens["orth_strength"]]
     ax2.plot(l_keys, l_vals, marker="o", linewidth=2.2, color="#0F766E")
-    ax2.set_xlabel("OCTD Projection Strength λ_orth")
+    ax2.set_xlabel("OCTD Contraction Strength $\\lambda_{\\mathrm{orth}}$")
     ax2.set_ylabel("Cross-Site Macro-F1 (%)")
-    ax2.set_title("(b) Task Orthogonalization λ_orth")
+    ax2.set_title("(b) Task Contraction $\\lambda_{\\mathrm{orth}}$")
     ax2.grid(True)
 
     b_keys = [float(k) for k in sens["neural_blend"]]
     b_vals = [100.0 * sens["neural_blend"][str(k)]["macro_f1"] for k in sens["neural_blend"]]
     ax3.plot(b_keys, b_vals, marker="o", linewidth=2.2, color="#6D28D9")
-    ax3.set_xlabel("Dual-Tower Neural Weight β")
+    ax3.set_xlabel("Dual-Tower Neural Weight $\\beta$")
     ax3.set_ylabel("Cross-Site Macro-F1 (%)")
-    ax3.set_title("(c) Neural-Tree Fusion Weight β")
+    ax3.set_title("(c) Neural-Tree Fusion Weight $\\beta$")
     ax3.grid(True)
 
     for ax in (ax1, ax2, ax3):
