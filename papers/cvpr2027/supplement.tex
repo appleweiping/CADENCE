@@ -1,3 +1,6 @@
+\pdfsuppressptexinfo=-1
+\pdfinfoomitdate=1
+\pdftrailerid{}
 \documentclass[10pt,twocolumn,letterpaper]{article}
 
 \usepackage[review]{cvpr}
@@ -18,11 +21,14 @@
 \newtheorem{theorem}{Theorem}
 \newtheorem{proposition}{Proposition}
 
-\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{7pt plus 2pt minus 2pt}
 \setlength{\floatsep}{6pt plus 2pt minus 2pt}
-\setlength{\dbltextfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{7pt plus 2pt minus 2pt}
 \setlength{\dblfloatsep}{6pt plus 2pt minus 2pt}
-\setcounter{dbltopnumber}{1}
+\setcounter{dbltopnumber}{2}
+\renewcommand{\dbltopfraction}{0.88}
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\textfraction}{0.08}
 
 \title{CADENCE: Phase-Coupled Neuromotor Bridges and Causal Deconfounding for Visual Computer-Use Agent Forensics}
 
@@ -32,64 +38,156 @@
 \maketitlesupplementary
 \appendix
 
+This supplementary document provides complete self-contained mathematical proofs for Theorem~\ref{thm:bridge}, Theorem~\ref{thm:octd}, and Proposition~\ref{prop:godel} (Section~\ref{supp:proofs}), followed by the frozen hyperparameter manifest, the per-model behavioral homogenization ledger, unseen-family open-set and CPU latency scaling ledgers, cross-site hyperparameter sensitivity curves, and operational boundary conditions (Section~\ref{supp:details}). Source code, zero-PII JSON trace schemas, frozen configurations, pure-CPU verification scripts (\texttt{verify\_artifact.py}), and the full empirical ledger (\texttt{CADENCE\_Technical\_Report.pdf}) are available in the anonymous artifact repository at \url{https://github.com/cadence-anon-2027/CADENCE}.
+
 \section{Complete Mathematical Proofs}
 \label{supp:proofs}
 
-\paragraph{Proof of Theorem~\ref{thm:bridge}.}
-Let $T \ge 2$ and let $W(u) \in \mathbb{R}^d$ be an anisotropic Wiener process on $u \in [0, 1]$ with $W(0)=\mathbf{0}$ and independent increments $\Delta W_k = W(u_k) - W(u_{k-1}) \sim \mathcal{N}(\mathbf{0}, \Delta u_k \Sigma)$ for $0 = u_0 < u_1 < \dots < u_T = 1$ ($\Delta u_k > 0$, $\sum_{k=1}^T \Delta u_k = 1$, $\Sigma \in \mathbb{S}_{++}^d$). Since $B(u) = W(u) - u W(1)$ is Gaussian and uncorrelated with $W(1)$, $(W(u)\mid W(1)=\mathbf{0})$ matches $z_k = s_k - (1-u_k)s_0 - u_k s_T$ ($z_0 = z_T = \mathbf{0}$). Because the square $Td$-dimensional bijection $(W(u_1),\dots,W(u_{T-1}), W(1)) \leftrightarrow (\Delta W_1,\dots,\Delta W_T)$ is block unitriangular with Jacobian determinant $+1$, dividing the unconditional Gaussian increment density at $z_T=\mathbf{0}$ by the marginal endpoint density $p(W(1)=\mathbf{0}) = (2\pi)^{-d/2}|\Sigma|^{-1/2}$ yields Equation~\eqref{eq:bridge_cvpr}, costing $\mathcal{O}(Td^2)$ given precomputed $\Sigma^{-1}$ ($\mathcal{O}(T)$ for fixed $d$; $\mathcal{O}(Td)$ for diagonal $\Sigma$). Expanding $\sum_{k=1}^T \Delta u_k^{-1}(z_k - z_{k-1})^\top \Sigma^{-1}(z_k - z_{k-1})$ with $z_0=z_T=\mathbf{0}$ across all $Z_{\text{in}}$ identifies diagonal entries $\Delta u_i^{-1}+\Delta u_{i+1}^{-1}$ and off-diagonal entries $-\Delta u_{i+1}^{-1}$ of $\Omega_u^{-1}$, and matching normalizing constants gives $\det(\Omega_u)=\prod_{k=1}^T \Delta u_k$. Across $N_{\text{ref}}$ reference trajectories with $\nu = \sum_r(T_r - 1) > 0$ and $Q = \sum_{r,k}(\Delta u_k^{(r)})^{-1}\Delta z_k^{(r)}\Delta z_k^{(r)\top}$, strict concavity of $\frac{\nu}{2}\log\det K - \frac{1}{2}\operatorname{tr}(KQ)$ over $K=\Sigma^{-1}\succ 0$ when $Q \succ 0$ yields the unique MLE $\hat{\Sigma}_{\text{MLE}} = \nu^{-1}Q$; for $Q \succeq 0$ with $\operatorname{tr}(Q)>0$ and $\gamma_s \in (0,1]$, $\lambda_{\min}(\hat{\Sigma}_{\gamma_s}) \ge \gamma_s\frac{\operatorname{tr}(\nu^{-1}Q)}{d} > 0$ guarantees positive definiteness. \qed
+\paragraph{Proof of Theorem~\ref{thm:bridge} (Exact Linear-Time Irregular-Time Brownian Bridge).}
+Let $T \ge 2$ and let $W(u) \in \mathbb{R}^d$ be an anisotropic Wiener process on $u \in [0, 1]$ with $W(0)=\mathbf{0}$ and independent Gaussian increments $\Delta W_k = W(u_k) - W(u_{k-1}) \sim \mathcal{N}(\mathbf{0}, \Delta u_k \Sigma)$ for $0 = u_0 < u_1 < \dots < u_T = 1$ ($\Delta u_k > 0$, $\sum_{k=1}^T \Delta u_k = 1$, $\Sigma \in \mathbb{S}_{++}^d$). Because $B(u) = W(u) - u W(1)$ is jointly Gaussian with $\operatorname{Cov}(B(u), W(1)) = u\Sigma - u\Sigma = \mathbf{0}$, $(W(u)\mid W(1)=\mathbf{0})$ is statistically independent of $W(1)$, has temporal covariance $[\Omega_u]_{i,j}\Sigma = (\min(u_i, u_j) - u_i u_j)\Sigma$, and matches the chord-centered trajectory $z_k = z(u_k) = s_k - (1-u_k)s_0 - u_k s_T$ ($z_0 = z_T = \mathbf{0}$) under endpoint-pinned diffusion $S(u) = (1-u)s_0 + u s_T + B(u)$. Because the square $Td$-dimensional linear bijection $(W(u_1),\dots,W(u_{T-1}), W(1)) \leftrightarrow (\Delta W_1,\dots,\Delta W_T)$ is block unitriangular with Jacobian determinant identically $+1$, dividing the unconditional Gaussian increment density evaluated at $(z_1,\dots,z_{T-1}, z_T=\mathbf{0})$ by the strictly positive marginal endpoint density $p(W(1)=\mathbf{0}) = (2\pi)^{-d/2}|\Sigma|^{-1/2}$ yields Equation~\eqref{eq:bridge_cvpr}, costing $\mathcal{O}(Td^2)$ operations given precomputed $\Sigma^{-1}$ and $\log|\Sigma|$ ($\mathcal{O}(Td)$ per channel or under pre-whitened/diagonal coordinates). Expanding $\sum_{k=1}^T \Delta u_k^{-1}(z_k - z_{k-1})^\top \Sigma^{-1}(z_k - z_{k-1})$ with $z_0=z_T=\mathbf{0}$ across all $Z_{\text{in}} \in \mathbb{R}^{(T-1)\times d}$ identifies interior diagonal entries $[\Omega_u^{-1}]_{i,i} = \Delta u_i^{-1}+\Delta u_{i+1}^{-1}$, adjacent off-diagonal entries $[\Omega_u^{-1}]_{i,i+1} = -\Delta u_{i+1}^{-1}$, and zeros elsewhere, while equating normalizing constants at $Z_{\text{in}}=\mathbf{0}$ gives $\det(\Omega_u)=\prod_{k=1}^T \Delta u_k$. Across $N_{\text{ref}}$ reference trajectories with $\nu = \sum_r(T_r - 1) > 0$ and scatter $Q = \sum_{r,k}(\Delta u_k^{(r)})^{-1}\Delta z_k^{(r)}\Delta z_k^{(r)\top}$, strict concavity of $\frac{\nu}{2}\log\det K - \frac{1}{2}\operatorname{tr}(KQ)$ over $K=\Sigma^{-1}\succ 0$ when $Q \succ 0$ yields the unique global maximizer $\hat{\Sigma}_{\text{MLE}} = \nu^{-1}Q$; for general $Q \succeq 0$ with $\operatorname{tr}(Q)>0$ and $\gamma_s \in (0,1]$, trace-preserving shrinkage~\cite{ledoit2004well} satisfies $\lambda_{\min}(\hat{\Sigma}_{\gamma_s}) \ge \gamma_s\frac{\operatorname{tr}(\nu^{-1}Q)}{d} > 0$, ensuring strict positive definiteness. \qed
 
-\paragraph{Proof of Theorem~\ref{thm:octd} and Proposition~\ref{prop:godel}.}
-Since $W_E, W_A > 0$ and $n_{a,e} \ge 0$, $S_{E\mid A}, S_{A\mid E} \succeq 0$ in Equation~\eqref{eq:scatters_cvpr} are real symmetric, so $C_\gamma = S_{E\mid A} - \gamma S_{A\mid E}$ admits an orthonormal eigenbasis $\{u_j\}_{j=1}^p$. Setting $a_j = \lambda_{\text{orth}}\frac{\mu_j}{\mu_j+\tau_0} \in [0, 1)$ for $1 \le j \le r$ ($\mu_j > \mu_{\min} > 0, \tau_0 > 0$), $P_{\text{orth}} u_j = (1 - a_j)u_j$ in Equation~\eqref{eq:proj_cvpr} shrinks $u_j^\top(P_{\text{orth}} S_{E\mid A} P_{\text{orth}})u_j$ by $(1 - a_j)^2$, whereas every $v \in \operatorname{span}(U_r)^\perp$ satisfies $u_j^\top v = 0$ ($\forall j \le r$) and $P_{\text{orth}} v = v$; by spectral orthogonality of distinct eigenvalues of $C_\gamma$, $\bigoplus_{\mu \in \operatorname{spec}(C_\gamma)\cap (-\infty,0]}\ker(C_\gamma - \mu I_p) \subseteq \operatorname{span}(U_r)^\perp$ is fixed elementwise. For Proposition~\ref{prop:godel}, conditional on the fixed proper-training fit $(m_{\text{H}}, \sigma_{\text{H}}, \hat{\Sigma}_{\text{H}})$, joint exchangeability of $(X_1,\dots,X_{n_{\text{H}}}, X_{\text{test}})$ implies exchangeability of $(S_1,\dots,S_{n_{\text{H}}}, S_{\text{test}})$. With augmented order statistics $S_{(1)} \le \dots \le S_{(n_{\text{H}})} \le S_{(n_{\text{H}}+1)} := +\infty$ and $k = \lceil(n_{\text{H}}+1)(1-\alpha_{\text{H}})\rceil \in \{1,\dots,n_{\text{H}}+1\}$, split-conformal rank symmetry~\cite{angelopoulos2023conformal} ensures $\mathbb{P}(S_{\text{test}} \le \hat{q}_{1-\alpha_{\text{H}}}) \ge 1 - \alpha_{\text{H}}$. Since $\kappa > 0$ implies $g_{\text{conf}}(x) \ge 0.5 \iff s_{\text{H}}(x) \le \hat{q}_{1-\alpha_{\text{H}}}$ (including $\hat{q}_{1-\alpha_{\text{H}}}=+\infty$ where $g_{\text{conf}}:=1$), $\mathbb{P}(g_{\text{conf}}(X_{\text{test}}) \ge 0.5) \ge 1 - \alpha_{\text{H}}$, and Boole's union bound under Equation~\eqref{eq:godel_cvpr} gives $\mathbb{P}(p_{\text{CADENCE}}(\text{H}\mid X_{\text{test}}) \ge 0.5) \ge 1 - \alpha_{\text{H}} - \epsilon_{\text{disc}}$. \qed
+\paragraph{Proof of Theorem~\ref{thm:octd} (Contrast Interface-Null Contraction \& Linear-HSIC Monotonicity).}
+Since $W_E, W_A > 0$ and $n_{a,e} \ge 0$, both $S_{E\mid A}$ and $S_{A\mid E}$ in Equation~\eqref{eq:scatters_cvpr} are weighted sums of symmetric positive semi-definite rank-one outer products, so $C_\gamma = S_{E\mid A} - \gamma S_{A\mid E}$ is real symmetric and admits an orthonormal eigenbasis $\{u_j\}_{j=1}^p$. Setting $a_j(\lambda_{\text{orth}}) = \lambda_{\text{orth}}\frac{\mu_j}{\mu_j+\tau_0} \in [0, 1)$ for $1 \le j \le r$ ($\mu_j > \mu_{\min} > 0, \tau_0 > 0$), $P_{\text{orth}} u_j = (1 - a_j(\lambda_{\text{orth}}))u_j$ in Equation~\eqref{eq:proj_cvpr} attenuates directional within-actor interface scatter $u_j^\top(P_{\text{orth}} S_{E\mid A} P_{\text{orth}})u_j = (1 - a_j(\lambda_{\text{orth}}))^2 (u_j^\top S_{E\mid A} u_j)$ whenever $\lambda_{\text{orth}} > 0$ (since $u_j^\top S_{E\mid A} u_j \ge \mu_j > 0$). Conversely, every $v \in \operatorname{span}(U_r)^\perp$ satisfies $u_j^\top v = 0$ ($\forall j \le r$) and $P_{\text{orth}} v = v$; by spectral orthogonality of distinct eigenvalues of real symmetric $C_\gamma$, $\bigoplus_{\mu \in \operatorname{spec}(C_\gamma)\cap (-\infty,0]}\ker(C_\gamma - \mu I_p) \subseteq \operatorname{span}(U_r)^\perp$ is fixed elementwise with zero attenuation. Moreover, for row matrix $Z \in \mathbb{R}^{n\times p}$ and centered interface Gram matrix $\tilde{K}_E = H K_E H \succeq 0$, linear-kernel empirical HSIC~\cite{gretton2005measuring} equals $n^{-2}\operatorname{tr}(P_{\text{orth}}^2 Z^\top \tilde{K}_E Z) = n^{-2}\sum_{j=1}^r (1 - a_j(\lambda_{\text{orth}}))^2 \|\tilde{K}_E^{1/2} Z u_j\|_2^2 + n^{-2}\sum_{j=r+1}^p \|\tilde{K}_E^{1/2} Z u_j\|_2^2$, whose derivative with respect to $\lambda_{\text{orth}} \in [0, 1]$ is non-positive everywhere. \qed
 
-\section{Extended Ablations and Limitations}
-\label{supp:ablations}
-\label{supp:limits}
+\paragraph{Proof of Proposition~\ref{prop:godel} (G\"odel Split-Conformal Human Gate).}
+Conditional on the fixed proper-training human fit $(m_{\text{H}}, v_{\text{H}}, \hat{\Sigma}_{\text{H}})$, joint exchangeability of held-out human calibration episodes and test episode $(X_1,\dots,X_{n_{\text{H}}}, X_{\text{test}})$ under measurable map $s_{\text{H}}(\cdot)$ preserves exchangeability of $(S_1,\dots,S_{n_{\text{H}}}, S_{\text{test}})$. With augmented order statistics $S_{(1)} \le \dots \le S_{(n_{\text{H}})} \le S_{(n_{\text{H}}+1)} := +\infty$ and index $k = \lceil(n_{\text{H}}+1)(1-\alpha_{\text{H}})\rceil \in \{1,\dots,n_{\text{H}}+1\}$, split-conformal rank symmetry~\cite{angelopoulos2023conformal} ensures $\mathbb{P}(S_{\text{test}} \le \hat{q}_{1-\alpha_{\text{H}}}) \ge \frac{k}{n_{\text{H}}+1} \ge 1 - \alpha_{\text{H}}$. Because logistic sigmoid $\sigma(u) = (1+e^{-u})^{-1}$ is strictly increasing with $\sigma(0)=0.5$, any $\kappa > 0$ satisfies $g_{\text{conf}}(x) \ge 0.5 \iff s_{\text{H}}(x) \le \hat{q}_{1-\alpha_{\text{H}}}$ (including $\hat{q}_{1-\alpha_{\text{H}}}=+\infty$ where $g_{\text{conf}}:=1$), yielding $\mathbb{P}(g_{\text{conf}}(X_{\text{test}}) \ge 0.5) \ge 1 - \alpha_{\text{H}}$. Under Equation~\eqref{eq:godel_cvpr}, $\{p_{\text{CADENCE}}(\text{H}\mid X_{\text{test}}) < 0.5\} = \{p_{\text{STTC}}(\text{H}\mid X_{\text{test}}) < 0.5\} \cup \{g_{\text{conf}}(X_{\text{test}}) < 0.5\}$, so Boole's union bound establishes $\mathbb{P}(p_{\text{CADENCE}}(\text{H}\mid X_{\text{test}}) \ge 0.5) \ge 1 - \alpha_{\text{H}} - \epsilon_{\text{disc}}$. \qed
 
-\textbf{EIU Primitives and Boundary Conditions.} The 12 cascade-deduplicated EIU primitives are \texttt{planner\_stall}, \texttt{focus\_switch}, \texttt{ballistic\_seek}, \texttt{scroll\_scan}, \texttt{corrective\_glide}, \texttt{hover\_verify}, \texttt{dwell\_commit}, \texttt{instant\_teleport}, \texttt{keystroke\_flow}, \texttt{keystroke\_rollover}, \texttt{programmatic\_fill}, and \texttt{edit\_backtrack}, forming $x_{\text{bridge}} \in \mathbb{R}^{38}$ and $x_{\text{motif}} \in \mathbb{R}^{44}$ ($18$ MF-ITF motifs across \texttt{verified\_commit}, \texttt{direct\_teleport}, \texttt{exploratory\_scan}, and \texttt{repair\_cycle} clauses, $6$ WHD scores, $6$ role proportions, $10$ two-hop Levi readouts, and $4$ global summaries; note \texttt{2Wiki$\to$FR} and \texttt{Wiki$\to$Amz} in Table~\ref{tab:cvpr_transfer}a denote \texttt{2Wiki$\to$FRAMES} and \texttt{Wiki$\to$Amazon}). Table~\ref{tab:supp_ablation} reports the complete four-metric ablation suite synchronized with Table~\ref{tab:cvpr_ablation}. Figures~\ref{fig:supp_homog}--\ref{fig:supp_sens} provide the 14-model homogenization spectrum, streaming/delay/open-set curves, and hyperparameter sensitivity sweeps. On coarse server-side Playwright logs lacking $60.00$\,Hz pointer strokes (\texttt{Amazon$\to$Wiki}), discrete jump-only coordinates limit PC-MBB motor observability ($25.73\%$ F1 vs.\ $30.58\%$ on \texttt{Wiki$\to$Amazon}); similarly, extreme $5.00$\,s per-action delays compress continuous tempo medians ($13.07\%$ F1), motivating a pure \texttt{RC-IMH} structural fallback under extreme delay spikes.
-
-\begin{table*}[htbp]
-\centering
-\caption{\textbf{Extended architectural ablation suite} across \texttt{FP-Agent-7.7K} LOTO (BA \% and ECE \%) and \texttt{KnownActions-14LLM} cross-task (\texttt{2Wiki$\to$FRAMES}) and cross-site (\texttt{Wiki$\to$Amazon}) Macro-F1 (\%).}
-\label{tab:supp_ablation}
-\footnotesize
-\setlength{\tabcolsep}{0pt}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccc@{}}
-\toprule
-\textbf{Ablation Variant} & \textbf{FP-LOTO BA $\uparrow$} & \textbf{FP-LOTO ECE $\downarrow$} & \textbf{KA X-Task F1 $\uparrow$} & \textbf{KA X-Site F1 $\uparrow$} \\
-\midrule
-\textbf{CADENCE (Full)} & \textbf{99.20} & \textbf{0.24} & \textbf{53.42} & \textbf{27.67} \\
-w/o PC-MBB (Motifs Only) & 97.53 & 2.23 & 33.92 & 13.76 \\
-w/o RC-IMH (Bridge Only) & \underline{98.86} & 0.31 & 52.09 & 25.67 \\
-Single-Triads Only (No Clause Hyperedges) & \textbf{99.20} & 0.79 & 53.07 & \underline{26.41} \\
-Isotropic Bridge ($\Sigma = \sigma^2 I_d$) & \textbf{99.20} & 0.74 & \underline{53.19} & 24.83 \\
-w/o OCTD (No Interface Contraction) & \textbf{99.20} & 0.84 & \textbf{53.42} & 24.94 \\
-w/o STTC (No Test-Time Calibration) & \textbf{99.20} & 0.31 & 52.58 & 24.20 \\
-Neural GRL-SupCon Tower Only ($\beta_{\text{eff}} = 1.00$) & 99.18 & \underline{0.25} & 51.17 & 21.83 \\
-Coordinate-Masked Tree Only ($\beta_{\text{eff}} = 0.00$) & 98.83 & \underline{0.25} & 52.72 & 26.28 \\
-\bottomrule
-\end{tabular*}
-\end{table*}
-
-\begin{figure*}[htbp]
+\begin{figure*}[t]
     \centering
-    \includegraphics[width=0.92\textwidth]{../shared_figures/fig4_homogenization_spectrum.pdf}
-    \caption{\textbf{Behavioral homogenization spectrum across 14 frontier VLM/LLM agents ($400$ balanced episodes/model) vs.\ human reference operators} ($H_{\text{role}} = 0.7666$ vs.\ $0.4537$--$0.5360$).}
-    \label{fig:supp_homog}
-\end{figure*}
-
-\begin{figure*}[htbp]
-    \centering
-    \includegraphics[width=0.92\textwidth]{../shared_figures/fig5_streaming_delay_openset.pdf}
-    \caption{\textbf{Streaming prefix attribution, timing-delay resilience, and zero-shot unseen-family open-set AUROC-OS} ($97.93\%$ mean across 7 held-out CUA frameworks).}
-    \label{fig:supp_stream}
-\end{figure*}
-
-\begin{figure*}[htbp]
-    \centering
-    \includegraphics[width=0.92\textwidth]{../shared_figures/fig7_ablation_sensitivity.pdf}
-    \caption{\textbf{Hyperparameter sensitivity on cross-site 14-LLM attribution (\texttt{Wiki$\to$Amazon}, Cross-Site Macro-F1 \%; uniform 14-class chance $= 7.14\%$)} across bottleneck dimension $d_{\text{lat}}$, OCTD strength $\lambda_{\text{orth}}$ ($24.94\%\to 28.66\%$ Macro-F1), and fusion weight $\beta$.}
+    \includegraphics[width=0.90\textwidth]{../shared_figures/fig7_ablation_sensitivity.pdf}
+    \caption{\textbf{Hyperparameter sensitivity on cross-site 14-agent attribution (\texttt{Wiki$\to$Amazon}, Macro-F1 \%)} across (a) latent bottleneck dimension $d_{\text{lat}}$, (b) OCTD contraction strength $\lambda_{\text{orth}}$, and (c) dual-geometry fusion weight $\beta$.}
     \label{fig:supp_sens}
 \end{figure*}
+
+\section{Hyperparameters, Motif Ledger, and Boundary Conditions}
+\label{supp:details}
+
+\textbf{EIU Vocabulary and Frozen Hyperparameters.} The 12 cascade-deduplicated EIU primitives are \texttt{planner\_stall} and \texttt{focus\_switch} (Role \texttt{P}); \texttt{ballistic\_seek} and \texttt{scroll\_scan} (Role \texttt{S}); \texttt{corrective\_glide} and \texttt{hover\_verify} (Role \texttt{V}); \texttt{dwell\_commit}, \texttt{instant\_teleport}, \texttt{keystroke\_flow}, \texttt{keystroke\_rollover}~\cite{dhakal2018observations}, and \texttt{programmatic\_fill} (Role \texttt{C}); and \texttt{edit\_backtrack} (Role \texttt{R}). Concatenating PC-MBB ($x_{\text{bridge}} \in \mathbb{R}^{38}$: $9$ multi-horizon bridge scores across $W \in \{3, 6, T\}$, multiscale discrepancy $\Delta_{\text{ms}}$, and $28$ Fitts/jerk/rollover/tempo invariants) with RC-IMH ($x_{\text{motif}} \in \mathbb{R}^{44}$: $18$ MF-ITF canonical motifs across \texttt{verified\_commit}, \texttt{direct\_teleport}, \texttt{exploratory\_scan}, and \texttt{repair\_cycle} clauses, $6$ WHD scores, $6$ primitive proportions, $10$ two-hop Levi readouts, branching factor, satellite-to-nucleus ratio, $H_{\text{role}}$, and top-1 motif concentration) forms $x_{\text{raw}} \in \mathbb{R}^{82}$. Table~\ref{tab:supp_hyperparams} lists the frozen hyperparameter manifest applied identically across the four evaluated benchmarks without per-dataset retuning.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Frozen CADENCE hyperparameter manifest} (\texttt{configs/default\_hyperparameters.json}) shared across the four evaluated benchmarks.}
+\label{tab:supp_hyperparams}
+\scriptsize
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Module} & \textbf{Parameters} & \textbf{Frozen Values} \\
+\midrule
+PC-MBB & $d, d_b, \Delta t_{\min}, (W_{\text{sub}}, W_{\text{mic}}), \gamma_s$ & $8, 38, 0.25$\,ms, $(6, 3), 0.01$ \\
+RC-IMH & $d_m, p$, EIUs, roles, motifs & $44, 82, 12, 5, 18$ \\
+OCTD & $\gamma, r_{\max}, \mu_{\min}, \tau_0, \lambda_{\text{orth}}, \tau_{\text{tree}}$ & $0.50, 12, 10^{-4}, 0.05, 0.85, 0.50$ \\
+Towers & $d_{\text{lat}}, (\lambda_{\text{sup}}, \lambda_{\text{env}}), \beta$, lr & $32, (0.15, 0.12), 0.45, 2.5\times 10^{-3}$ \\
+STTC-CPA & Split, $\alpha_{\text{H}}, \kappa, \eta, \lambda_{\text{sw}}$ & $80/20, 0.0150, 3.00, 0.65, 0.72$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Per-actor cognitive motif diversity} across the 14 evaluated VLM/LLM agents ($400$ balanced episodes per model) and human reference operators over $|\mathcal{R}|^3 = 125$ role trigrams. Best in \textbf{bold}, runner-up \underline{underlined}.}
+\label{tab:supp_homog}
+\scriptsize
+\setlength{\tabcolsep}{0pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lccc@{}}
+\toprule
+\textbf{Actor / Backbone} & \textbf{$H_{\text{role}}$ $\uparrow$} & \textbf{Top-1 Conc. (\%) $\downarrow$} & \textbf{Active Trigrams $\uparrow$} \\
+\midrule
+\textbf{Human Reference (47 users)} & \textbf{0.7666} & 46.23 & \textbf{121} \\
+\midrule
+\texttt{glm-4.6v} & \underline{0.5360} & 33.08 & 30 \\
+\texttt{gemma-4-26B-A4B-it} & 0.5218 & 32.73 & 38 \\
+\texttt{qwen3.5-27b} & 0.5185 & 32.76 & 34 \\
+\texttt{gemma-4-31B-it} & 0.5168 & 31.10 & 34 \\
+\texttt{qwen3.5-9b} & 0.5158 & 35.99 & 32 \\
+\texttt{qwen3vl-8b} & 0.5134 & 41.26 & 33 \\
+\texttt{glm-4.6v-flash} & 0.5101 & \underline{29.14} & 37 \\
+\texttt{qwen3vl-30b-a3b} & 0.5054 & 40.98 & 30 \\
+\texttt{gemini-3.1} & 0.4951 & 31.84 & 33 \\
+\texttt{gemini-3-flash} & 0.4831 & 33.09 & 35 \\
+\texttt{claude-opus-4-6} & 0.4821 & \textbf{28.95} & 31 \\
+\texttt{uitars-7b} & 0.4687 & 48.50 & \underline{40} \\
+\texttt{gpt-5.4} & 0.4618 & 29.17 & 26 \\
+\texttt{seed-2-lite} & 0.4537 & 32.09 & 32 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\textbf{Per-Model Homogenization, Open-Set, and Scaling Ledgers.} Table~\ref{tab:supp_homog} details corpus role-trigram entropy $H_{\text{role}}$, top-1 motif concentration, and active trigram support across human operators and each of the 14 evaluated VLM/LLM backbones. Human operators populate $121$ distinct trigrams ($H_{\text{role}} = 0.7666$), driven by overlapping rollover typing (\texttt{TRI\_C\_C\_ROLL} $= 36.79\%$), scan-to-verify clauses (\texttt{HYP\_SCAN\_VERIFY} $= 12.98\%$), hover-verified commits (\texttt{TRI\_S\_V\_C} $= 3.66\%$, \texttt{TRI\_V\_C\_S} $= 5.80\%$), and spontaneous repairs (\texttt{TRI\_C\_R\_C} $= 4.86\%$). Every evaluated VLM/LLM agent exhibits $0.00\%$ \texttt{TRI\_S\_V\_C} and $0.00\%$ \texttt{HYP\_SCAN\_VERIFY}, spanning only $26$ (\texttt{gpt-5.4}) to $40$ (\texttt{uitars-7b}) active trigrams while concentrating probability mass in \texttt{Plan}$\to$\texttt{Commit}$\to$\texttt{Plan} (\texttt{TRI\_P\_C\_P} $= 19.30\%$--$34.33\%$) and \texttt{HYP\_SCAN\_TELEPORT} ($7.26\%$--$18.24\%$) cycles. Table~\ref{tab:supp_openset_scale} further reports the exact 7-family unseen-CUA open-set \texttt{AUROC-OS} scores on \texttt{FP-Agent-7.7K} ($97.93\%$ mean) alongside the 7-horizon CPU bridge latency benchmark verifying Theorem~\ref{thm:bridge}'s $323.99\times$ speedup at $T=1024, d=8$. Figure~\ref{fig:supp_sens} confirms stable cross-site Macro-F1 on \texttt{Wiki$\to$Amazon} (uniform 14-class chance $= 7.14\%$) across $d_{\text{lat}} \in \{8, 16, 32, 64, 128\}$ ($27.67\%$--$28.59\%$ Macro-F1, $80.82\%$--$81.31\%$ AUROC), monotonic gains with OCTD contraction strength $\lambda_{\text{orth}} \in [0.00, 1.00]$ ($24.94\%\to 28.66\%$ Macro-F1, $39.19\%\to 34.26\%$ ECE), and clear superiority of dual-geometry fusion ($\beta \in \{0.25, 0.45\}$, lowest $35.24\%$ ECE at $\beta=0.45$) over single-branch extremes ($\beta=0.00$ at $26.28\%$ and $\beta=1.00$ at $21.83\%$).
+
+\begin{table}[t]
+\centering
+\caption{\textbf{(a) Held-out CUA open-set detection (\texttt{FP-Agent-7.7K}, \%)} and \textbf{(b) Theorem~\ref{thm:bridge} CPU latency scaling ($d=8$, ms)}.}
+\label{tab:supp_openset_scale}
+\scriptsize
+\setlength{\tabcolsep}{0pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lccc@{}}
+\toprule
+\textbf{(a) Held-Out CUA Family} & \textbf{LOAFO BA $\uparrow$} & \textbf{ECE $\downarrow$} & \textbf{AUROC-OS $\uparrow$} \\
+\midrule
+\texttt{ChatGPT Agent} & 99.13 & 0.85 & \textbf{99.73} \\
+\texttt{Skyvern} & \textbf{99.51} & \underline{0.58} & \underline{99.69} \\
+\texttt{Manus} & 99.15 & 1.02 & 99.35 \\
+\texttt{Claude} & \underline{99.45} & \textbf{0.54} & 99.21 \\
+\texttt{Browser Use} & 99.22 & 0.91 & 98.08 \\
+\texttt{Atlas Agent} & 99.18 & 1.14 & 95.19 \\
+\texttt{Comet} & 99.25 & 1.26 & 94.26 \\
+\midrule
+\textbf{(b) Horizon $T$} & \textbf{CADENCE (ms)} & \textbf{Dense (ms)} & \textbf{Speedup ($\times$)} \\
+\midrule
+16 & 0.18 & 0.15 & 0.83 \\
+32 & 0.15 & 0.19 & 1.33 \\
+64 & 0.14 & 0.36 & 2.48 \\
+128 & 0.17 & 1.07 & 6.11 \\
+256 & 0.22 & 4.51 & 20.51 \\
+512 & 0.34 & 27.57 & \underline{80.00} \\
+1024 & 0.55 & 177.48 & \textbf{323.99} \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\textbf{Boundary Conditions and Privacy-by-Design Safeguards.} Three empirical boundary conditions govern real-world deployment. First, on coarse server-side Playwright logs that omit continuous $60.00$\,Hz client-side pointer strokes (\texttt{Amazon$\to$Wiki}), discrete jump-only coordinates reduce continuous Fitts and jerk observability in PC-MBB ($25.73\%$ 14-way Macro-F1 and $83.78\%$ AUROC vs.\ $30.58\%$ Macro-F1 on \texttt{Wiki$\to$Amazon}; on \texttt{WebGames}, CADENCE reaches $37.21\%$ Macro-F1 with $5.65\%$ ECE vs.\ $14.36\%$ ECE for \texttt{KnownActions-XGB}, and attains $64.21\%$ AUROC-OS and $54.44\%$ OSCR on 14-fold leave-one-LLM-out open-set attribution). Second, while RC-IMH sustains $62.37\%$ Macro-F1 under $500.00$\,ms per-action latency jitter, injecting extreme multi-second random stalls ($\ge 2.50$\,s after every action: $19.35\%$ Macro-F1 at $2.50$\,s, $13.07\%$ at $5.00$\,s) compresses normalized bridge clocks $u_k = \tilde{t}_k/\tilde{t}_T$, motivating an adaptive fallback gate onto pure timing-invariant RC-IMH motifs during severe network outages. Third, on \texttt{CADENCE-Arena-2027}'s 96-episode live split ($12$ episodes per checkpoint across $8$ native models), 2-way vendor attribution reaches $80.19\%$ Macro-F1 whereas 8-way sibling-checkpoint attribution ($23.97\%$ Macro-F1) reflects shared post-training scaffolds between adjacent releases (\texttt{claude-opus-5} vs.\ \texttt{claude-opus-5-5}; \texttt{gpt-6-astra} vs.\ \texttt{gpt-6.2-astra}).
+
+\begin{table}[t]
+\centering
+\caption{\textbf{18-motif RC-IMH taxonomy and empirical prevalence (\%)} comparing the human reference cohort against minimum and maximum prevalence across the 14 evaluated VLM/LLM backbones.}
+\label{tab:supp_motifs}
+\scriptsize
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Canonical Levi Motif} & \textbf{Human (\%)} & \textbf{Model Min} & \textbf{Model Max} \\
+\midrule
+\texttt{TRI\_S\_V\_C} (Seek$\to$Verify$\to$Commit) & 3.66 & 0.00 & 0.00 \\
+\texttt{TRI\_V\_C\_S} (Verify$\to$Commit$\to$Seek) & 5.80 & 0.00 & 0.00 \\
+\texttt{TRI\_C\_R\_C} (Commit$\to$Revise$\to$Commit) & 4.86 & 0.02 & 1.17 \\
+\texttt{TRI\_S\_S\_V} (Seek$\to$Seek$\to$Verify) & 3.18 & 0.00 & 0.00 \\
+\texttt{TRI\_P\_S\_V} (Plan$\to$Seek$\to$Verify) & 0.66 & 0.00 & 0.00 \\
+\texttt{TRI\_C\_C\_ROLL} (Rollover Key Triad) & 36.79 & 0.30 & 20.96 \\
+\texttt{TRI\_P\_C\_P} (Plan$\to$Commit$\to$Plan) & 1.52 & 19.30 & 34.33 \\
+\texttt{TRI\_P\_S\_C} (Plan$\to$Seek$\to$Commit) & 0.99 & 0.64 & 17.82 \\
+\texttt{TRI\_S\_P\_C} (Seek$\to$Plan$\to$Commit) & 6.06 & 13.60 & 30.93 \\
+\texttt{TRI\_TELE\_CHAIN} (Teleport Chain) & 6.61 & 0.96 & 10.43 \\
+\texttt{TRI\_P\_TELE\_P} (Plan$\to$Teleport$\to$Plan) & 0.02 & 8.11 & 24.33 \\
+\texttt{TRI\_S\_C\_P} (Seek$\to$Commit$\to$Plan) & 1.76 & 0.25 & 4.53 \\
+\midrule
+\texttt{HYP\_VERIFY\_ELAB} (Verified Elaboration) & 1.76 & 0.00 & 0.00 \\
+\texttt{HYP\_VERIFY\_COMMIT} (Verified Commit) & 5.70 & 0.00 & 0.00 \\
+\texttt{HYP\_TELEPORT\_MONO} (Teleport Monoculture) & 2.77 & 1.32 & 9.11 \\
+\texttt{HYP\_SCAN\_VERIFY} (Scan$\to$Verify Clause) & 12.98 & 0.00 & 0.00 \\
+\texttt{HYP\_REPAIR\_RECOVERY} (Repair Clause) & 2.10 & 0.01 & 0.59 \\
+\texttt{HYP\_SCAN\_TELEPORT} (Scan$\to$Teleport) & 2.77 & 7.26 & 18.24 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\section{Zero-PII Trace Schema and Reproducibility Protocol}
+\label{supp:repro}
+Table~\ref{tab:supp_motifs} summarizes the complete $|\mathcal{M}|=18$ canonical RC-IMH motif dictionary extracted from the directed Levi graph $\mathcal{G}_L(\tau)$, contrasting the 12 Level-3 role/kinematic triads against the 6 Level-2 clause-transition hyperedges. Notice that all six verification-anchored motifs (\texttt{TRI\_S\_V\_C}, \texttt{TRI\_V\_C\_S}, \texttt{TRI\_S\_S\_V}, \texttt{TRI\_P\_S\_V}, \texttt{HYP\_VERIFY\_ELAB}, \texttt{HYP\_VERIFY\_COMMIT}, and \texttt{HYP\_SCAN\_VERIFY}, totaling $33.74\%$ of human motif mass) vanish identically to $0.00\%$ across every evaluated VLM/LLM backbone, whereas unverified action-planning cycles (\texttt{TRI\_P\_C\_P}, \texttt{TRI\_S\_P\_C}, \texttt{TRI\_P\_TELE\_P}, and \texttt{HYP\_SCAN\_TELEPORT}) expand from $10.37\%$ in humans to dominate agent execution.
+
+For continuous Stage-1 bridge scoring, each deduplicated EIU $u_k$ ($k=0,\dots,T$) across the 12 cognitive-motor primitives (\texttt{planner\_stall}, \texttt{ballistic\_seek}, \texttt{exploratory\_scroll}, \texttt{micro\_hover\_verify}, \texttt{focused\_dwell}, \texttt{targeted\_click}, \texttt{teleport\_click}, \texttt{rollover\_key\_burst}, \texttt{metronomic\_type\_paste}, \texttt{backspace\_edit}, \texttt{backtrack\_nav}, and \texttt{idle\_reset}) maps into $s_k \in \mathbb{R}^8$ via log pre-action gap, log dwell duration, viewport-normalized endpoint $(x_{\text{end},k}, y_{\text{end},k}) \in [0,1]^2$, Euclidean-over-path straightness, log peak pointer speed, scaled RMS log-jerk, and EIU modality index. Every ingestion pipeline and our companion Chrome Manifest V3 recorder enforce client-side structural scrubbing, coarsening keystrokes into six character classes (\texttt{ALPHA}, \texttt{DIGIT}, \texttt{PUNCT}, \texttt{NAV}, \texttt{MOD}, \texttt{EDIT}) with zero raw text, URL query, cookie, or screenshot capture. Running \texttt{verify\_artifact.py} in our anonymous repository reproduces all mathematical identities (Theorem~\ref{thm:bridge} precision error $< 10^{-14}$, Theorem~\ref{thm:octd} orthogonal invariance, Proposition~\ref{prop:godel} conformal coverage) and benchmark result ledgers across 32,655 episodes on a standard multi-core CPU without GPU dependencies, while \texttt{CADENCE Studio} provides interactive browser-based inspection of deconfounded PC-MBB bridge trajectories, Levi-lifted RC-IMH motif graphs, and STTC-CPA Viterbi handoff timelines across zero-PII session traces.
 
 \clearpage
 {
